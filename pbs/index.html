@@ -183,6 +183,33 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     }
 
+    .rules-heading {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .rule-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rule-group + .rule-group {
+      margin-top: 6px;
+    }
+
+    .rule-group-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      word-break: keep-all;
+    }
+
+    .rule-group-title.school {
+      color: var(--text-sub);
+    }
+
     .rules-actions {
       display: flex;
       align-items: center;
@@ -240,6 +267,8 @@
       font-weight: 700;
       color: var(--text-main);
       line-height: 1.4;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
     }
 
     /* 학생 강화도장 리스트 */
@@ -775,10 +804,7 @@
       <!-- 상단 학교·학급 규칙 카드 -->
       <section class="card">
         <div class="rules-top">
-          <div class="tab-group">
-            <button id="tabSchoolBtn" class="tab-btn active">학교 규칙</button>
-            <button id="tabClassBtn" class="tab-btn">학급 규칙</button>
-          </div>
+          <strong class="rules-heading">📌 우리가 지킬 약속</strong>
           <div class="rules-actions">
             <button id="editRulesBtn" class="ghost-btn" style="display: none;">규칙 편집</button>
             <button id="toggleRulesFoldBtn" class="ghost-btn">접기</button>
@@ -1070,7 +1096,6 @@
 
     let currentUser = null;
     let isUnlocked = false;
-    let activeRuleTab = "school";
     let isRulesFolded = false;
     let selectedDept = "초";
     let activeClassId = localStorage.getItem("pbs_locked_class_id") || "";
@@ -1337,20 +1362,25 @@
       rulesBody.style.display = isRulesFolded ? "none" : "flex";
       document.getElementById("toggleRulesFoldBtn").textContent = isRulesFolded ? "펼치기" : "접기";
 
-      const rulesArr = activeRuleTab === "school"
-        ? (schoolConfig.schoolRules || [])
-        : (cls?.classRules || []);
+      // 학교 규칙과 학급 규칙을 한 화면에 동시에 보여 준다
+      const ruleGroup = (title, cls2, arr) => `
+        <div class="rule-group">
+          <div class="rule-group-title ${cls2}">${title}</div>
+          ${arr.length === 0
+            ? `<div style="font-size:13px; color:var(--text-muted); text-align:center; padding:8px;">등록된 규칙이 없습니다.</div>`
+            : arr.map((r) => `
+              <div class="rule-item">
+                <div class="rule-thumb">
+                  ${r.imgUrl ? `<img src="${r.imgUrl}" alt="" />` : (ICONS[r.icon] || ICONS.posture)}
+                </div>
+                <div class="rule-text">${r.text}</div>
+              </div>
+            `).join("")}
+        </div>`;
 
-      rulesBody.innerHTML = rulesArr.length === 0
-        ? `<div style="font-size:13px; color:var(--text-muted); text-align:center; padding:12px;">등록된 규칙이 없습니다.</div>`
-        : rulesArr.map((r) => `
-          <div class="rule-item">
-            <div class="rule-thumb">
-              ${r.imgUrl ? `<img src="${r.imgUrl}" alt="" />` : (ICONS[r.icon] || ICONS.posture)}
-            </div>
-            <div class="rule-text">${r.text}</div>
-          </div>
-        `).join("");
+      rulesBody.innerHTML =
+        ruleGroup("🏫 학교 규칙", "school", schoolConfig.schoolRules || []) +
+        ruleGroup("🙋 학급 규칙", "class", cls?.classRules || []);
 
       const listEl = document.getElementById("studentsList");
       listEl.innerHTML = "";
@@ -1477,20 +1507,6 @@
           await saveClassDoc(activeClassId);
         }
       });
-    });
-
-    document.getElementById("tabSchoolBtn").addEventListener("click", () => {
-      activeRuleTab = "school";
-      document.getElementById("tabSchoolBtn").classList.add("active");
-      document.getElementById("tabClassBtn").classList.remove("active");
-      renderClassroom();
-    });
-
-    document.getElementById("tabClassBtn").addEventListener("click", () => {
-      activeRuleTab = "class";
-      document.getElementById("tabClassBtn").classList.add("active");
-      document.getElementById("tabSchoolBtn").classList.remove("active");
-      renderClassroom();
     });
 
     document.getElementById("toggleRulesFoldBtn").addEventListener("click", () => {

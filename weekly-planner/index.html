@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>교사용 스마트 주간진도표</title>
+    <title>주간진도표 및 수업 진도 관리</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Sans KR & Inter -->
@@ -133,7 +133,9 @@
                     <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg text-slate-800 tracking-tight leading-tight">스마트 주간진도표</h1>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-bold text-lg text-slate-800 tracking-tight leading-tight">스마트 주간진도표</h1>
+                    </div>
                     <p class="text-[11px] text-slate-500 hidden sm:block">교사용 수업 진도 및 결과생 통합 관리</p>
                 </div>
             </div>
@@ -184,16 +186,51 @@
                 </button>
 
                 <!-- Google 로그인 / 계정 상태 버튼 -->
-                <button id="btnGoogleAuth" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold shadow-xs transition cursor-pointer" title="Google 계정으로 로그인하여 내 클라우드와 동기화">
-                    <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <button id="btnGoogleAuth" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 border border-indigo-600 text-white text-xs font-bold shadow-xs transition cursor-pointer" title="Google 계정으로 로그인하여 내 클라우드와 동기화">
+                    <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
                     <span id="authStatusText">Google 로그인</span>
                 </button>
             </div>
         </div>
     </header>
 
+    <!-- 동료 교사를 위한 첫 사용 3단계 안내 배너 -->
+    <div id="onboardingBanner" class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-3 no-print">
+        <div class="bg-linear-to-r from-indigo-50 via-sky-50 to-emerald-50 border border-indigo-200/80 rounded-2xl p-4 shadow-2xs relative">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pr-7">
+                <div class="flex items-start sm:items-center gap-2.5">
+                    <div class="p-2 rounded-xl bg-indigo-600 text-white shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold text-slate-800">처음 오신 선생님, 3단계로 바로 시작하세요!</h2>
+                        <p class="text-[11px] text-slate-600 mt-0.5">각 선생님의 Google 계정별로 데이터가 독립 격리 저장되어 다른 선생님과 섞이지 않습니다.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] flex-1 max-w-4xl">
+                    <div class="bg-white/90 border border-indigo-100 rounded-xl px-3 py-2 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">1</span>
+                        <span class="text-slate-700 leading-snug">우측 상단 <b>[Google 로그인]</b> 클릭 (개인 클라우드 연동)</span>
+                    </div>
+                    <div class="bg-white/90 border border-indigo-100 rounded-xl px-3 py-2 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">2</span>
+                        <span class="text-slate-700 leading-snug"><b>[기초 시간표]</b>에서 매주 반복되는 내 시간표 등록</span>
+                    </div>
+                    <div class="bg-white/90 border border-indigo-100 rounded-xl px-3 py-2 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">3</span>
+                        <span class="text-slate-700 leading-snug"><b>[이 주에 기초 시간표 불러오기]</b> 및 칸 클릭으로 진도·결과생 기록</span>
+                    </div>
+                </div>
+            </div>
+            <button id="btnDismissOnboarding" type="button" title="안내 배너 닫기 (다시 보지 않기)" class="absolute top-3 right-3 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white/80 transition flex items-center gap-1 text-[11px]">
+                <span class="hidden sm:inline">닫기</span>
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
     <!-- 서브 툴바 (빠른 필터 및 기초 시간표 적용 배너) -->
-    <div class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3 no-print">
+    <div class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-3 pb-2 flex flex-wrap items-center justify-between gap-3 no-print">
         <div class="flex flex-wrap items-center gap-2">
             <!-- 학반 필터 -->
             <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm">
@@ -283,7 +320,7 @@
                 <span>각 교시 칸을 클릭하여 <b>과목·학반·학습 주제·결과생</b>을 입력하거나, 휴강 시 <b>진도 밀기/당기기</b>를 실행할 수 있습니다.</span>
             </div>
             <div>
-                <span class="text-slate-400">모든 변경사항은 개인 계정에 자동 암호화·저장됩니다.</span>
+                <span class="text-slate-400">모든 변경사항은 로그인한 본인 계정에만 격리·저장됩니다.</span>
             </div>
         </div>
     </main>
@@ -315,12 +352,12 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">학반 <span class="text-rose-500">*</span></label>
-                        <input type="text" id="inputClassName" list="classSuggestions" placeholder="예: 중1-1, 전공1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                        <input type="text" id="inputClassName" list="classSuggestions" placeholder="예: 1-1, 중2-3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
                         <datalist id="classSuggestions"></datalist>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">과목명 <span class="text-rose-500">*</span></label>
-                        <input type="text" id="inputSubject" list="subjectSuggestions" placeholder="예: 사회, 정보통신" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                        <input type="text" id="inputSubject" list="subjectSuggestions" placeholder="예: 국어, 수학, 사회" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
                         <datalist id="subjectSuggestions"></datalist>
                     </div>
                 </div>
@@ -459,9 +496,9 @@
                         <i data-lucide="copy" class="w-3.5 h-3.5 text-indigo-600"></i>
                         <span>현재 주 학반·과목 가져오기</span>
                     </button>
-                    <button type="button" id="btnResetDefaultBase" class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-xs font-bold transition flex items-center gap-1.5">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-amber-600"></i>
-                        <span>내 기본 시간표로 초기화</span>
+                    <button type="button" id="btnClearBaseForm" class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-bold transition flex items-center gap-1.5">
+                        <i data-lucide="eraser" class="w-3.5 h-3.5 text-rose-600"></i>
+                        <span>기초 시간표 모두 비우기</span>
                     </button>
                 </div>
                 <div class="flex items-center gap-2">
@@ -494,10 +531,10 @@
                 <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1.5">
                     <div class="font-bold flex items-center gap-1.5 text-sm">
                         <i data-lucide="lock" class="w-4 h-4 text-emerald-600"></i>
-                        <span>나만 접근 가능한 개인 클라우드 저장소</span>
+                        <span>교사별 독립 클라우드 저장소</span>
                     </div>
                     <p class="leading-relaxed">
-                        상단 우측의 <b>Google 로그인</b> 버튼으로 로그인하시면 선생님의 고유 계정(<span id="displayUserId" class="font-mono font-bold underline">미로그인</span>)으로 데이터가 격리 저장되어 어느 PC·태블릿에서도 실시간 동기화됩니다.
+                        상단 우측의 <b>Google 로그인</b> 버튼으로 로그인하시면 선생님 본인의 고유 계정(<span id="displayUserId" class="font-mono font-bold underline">미로그인</span>)으로 데이터가 격리 저장되어 다른 선생님과 섞이지 않으며, 어느 PC·태블릿에서도 실시간 동기화됩니다.
                     </p>
                 </div>
 
@@ -505,7 +542,7 @@
                 <details class="rounded-xl border border-slate-200 bg-slate-50 p-3">
                     <summary class="font-bold text-slate-700 cursor-pointer select-none">Firebase 프로젝트 연결 설정 (연결 완료됨)</summary>
                     <div class="mt-2.5 space-y-2">
-                        <p class="text-[11px] text-slate-500">현재 <b>sweetsummer-tools</b> 프로젝트가 기본 연결되어 있습니다. 다른 프로젝트로 변경할 경우에만 수정하세요.</p>
+                        <p class="text-[11px] text-slate-500">기본 공용 클라우드 프로젝트가 연결되어 있습니다. 개인 별도 프로젝트를 연결할 경우에만 수정하세요.</p>
                         <textarea id="inputFirebaseConfig" rows="4" class="w-full p-2 rounded-lg border border-slate-300 font-mono text-[11px] bg-white focus:outline-none focus:border-indigo-500"></textarea>
                         <div class="flex justify-end gap-1.5">
                             <button type="button" id="btnResetFirebaseConfig" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 text-[11px] font-bold">기본값 복원</button>
@@ -544,7 +581,7 @@
                 </div>
                 <div>
                     <h3 id="confirmTitle" class="text-sm font-bold text-slate-800">확인</h3>
-                    <p id="confirmMessage" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+                    <p id="confirmMessage" class="text-xs text-slate-600 mt-1 leading-relaxed whitespace-pre-line"></p>
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
@@ -562,11 +599,11 @@
     ====================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ---------------------------------------------------------------------
-        // 1. 전역 상태 및 Firebase 초기화 (sweetsummer-tools 기본 내장)
+        // 1. 전역 상태 및 Firebase 초기화
         // ---------------------------------------------------------------------
         const DEFAULT_FIREBASE_CONFIG = {
             apiKey: "AIzaSyB0gRhb5b7N4pq3e-sU2NM6LcxCFZDzBAc",
@@ -599,34 +636,14 @@
         let unsubscribeBase = null;
         let unsubscribeWeeks = null;
 
-        // 선생님 시간표 이미지 기반 기본 기초 시간표 (요일: 0=월 ~ 4=금, 교시: 0=1교시 ~ 5=6교시)
-        const DEFAULT_BASE_TIMETABLE = {
-            // 월요일 (0)
-            "0-2": { className: "중2-2", subject: "정통" }, // 3교시
-            "0-3": { className: "중1-1", subject: "일생" }, // 4교시
-            "0-5": { className: "중1-2", subject: "사회" }, // 6교시
-            // 화요일 (1)
-            "1-0": { className: "", subject: "일생(건)" }, // 1교시
-            "1-1": { className: "중1-1", subject: "사회" }, // 2교시
-            "1-3": { className: "중1-2", subject: "사회" }, // 4교시
-            // 수요일 (2)
-            "2-2": { className: "중2-1", subject: "정통" }, // 3교시
-            "2-5": { className: "중2-2", subject: "정통" }, // 6교시
-            // 목요일 (3)
-            "3-1": { className: "중1-2", subject: "사회" }, // 2교시
-            "3-2": { className: "중1-1", subject: "사회" }, // 3교시
-            "3-3": { className: "중1-1", subject: "사회" }, // 4교시
-            // 금요일 (4)
-            "4-0": { className: "중3-2", subject: "정통" }, // 1교시
-            "4-4": { className: "중1-1", subject: "사회" }, // 5교시
-            "4-5": { className: "중2-1", subject: "정통" }  // 6교시
-        };
+        // 동료 교사 공용 버전: 기본 기초 시간표는 완전히 빈 칸으로 초기화
+        const DEFAULT_BASE_TIMETABLE = {};
 
         // 애플리케이션 데이터 상태
         // weeksData: { "2026-12-14": { _initialized: true, slots: { "0-0": { className, subject, topic, absentees, status } } } }
         let weeksData = {};
-        // baseTimetable: { "0-2": { className, subject } }
-        let baseTimetable = JSON.parse(JSON.stringify(DEFAULT_BASE_TIMETABLE));
+        // baseTimetable: { "0-0": { className, subject } }
+        let baseTimetable = {};
         
         // 현재 보고 있는 주의 월요일 날짜 객체 (로컬 자정 기준)
         let currentMonday = getMondayOfDate(new Date());
@@ -675,7 +692,6 @@
         }
 
         function getWeekOfMonthLabel(mondayDate) {
-            // 해당 주 수요일(또는 목요일) 기준으로 월과 주차 계산
             const wednesday = addDays(mondayDate, 2);
             const year = wednesday.getFullYear();
             const month = wednesday.getMonth() + 1;
@@ -697,7 +713,16 @@
             return CLASS_COLORS[Math.abs(hash) % CLASS_COLORS.length];
         }
 
-        // 과목별 카드 배경/테두리 강조 색상 (시간표 이미지의 정통=살구/주황, 사회=민트/에메랄드, 일생=그레이/슬레이트 톤 반영)
+        // 과목명 해시 기반 파스텔 카드 테마 (모든 교사의 다양한 과목에 자동 색감 부여)
+        const SUBJECT_CARD_THEMES = [
+            'bg-indigo-50/55 border-indigo-200 hover:border-indigo-400',
+            'bg-teal-50/65 border-teal-200 hover:border-teal-400',
+            'bg-orange-50/65 border-orange-200 hover:border-orange-400',
+            'bg-sky-50/65 border-sky-200 hover:border-sky-400',
+            'bg-purple-50/55 border-purple-200 hover:border-purple-400',
+            'bg-rose-50/50 border-rose-200 hover:border-rose-400'
+        ];
+
         function getSubjectCardTheme(subject, status) {
             if (status === 'canceled') {
                 return 'bg-amber-50/80 border-amber-300 hover:border-amber-500';
@@ -706,18 +731,18 @@
                 return 'bg-emerald-50/50 border-emerald-300 hover:border-emerald-500';
             }
             const subj = (subject || '').trim();
-            if (subj.includes('정통')) {
-                return 'bg-orange-50/70 border-orange-200 hover:border-orange-400';
+            if (!subj) return 'bg-white border-slate-200 hover:border-indigo-400';
+
+            let hash = 0;
+            for (let i = 0; i < subj.length; i++) {
+                hash = subj.charCodeAt(i) + ((hash << 5) - hash);
             }
-            if (subj.includes('사회')) {
-                return 'bg-teal-50/70 border-teal-200 hover:border-teal-400';
-            }
-            if (subj.includes('일생')) {
-                return 'bg-slate-100/80 border-slate-300 hover:border-slate-400';
-            }
-            return 'bg-white border-slate-200 hover:border-indigo-400';
+            return SUBJECT_CARD_THEMES[Math.abs(hash) % SUBJECT_CARD_THEMES.length];
         }
 
+        // ---------------------------------------------------------------------
+        // 3. 토스트 알림 및 커스텀 확인 모달
+        // ---------------------------------------------------------------------
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
             if (!container) return;
@@ -770,7 +795,27 @@
         }
 
         // ---------------------------------------------------------------------
-        // 4. Firebase 인증 및 Firestore / 로컬 백업 데이터 동기화
+        // 4. 첫 사용 안내 배너 제어
+        // ---------------------------------------------------------------------
+        function initOnboardingBanner() {
+            const banner = document.getElementById('onboardingBanner');
+            const dismissed = localStorage.getItem('smart_planner_shared_onboarding_dismissed');
+            if (dismissed === 'true' && banner) {
+                banner.classList.add('hidden');
+            }
+
+            const btnDismiss = document.getElementById('btnDismissOnboarding');
+            if (btnDismiss) {
+                btnDismiss.addEventListener('click', () => {
+                    localStorage.setItem('smart_planner_shared_onboarding_dismissed', 'true');
+                    banner.classList.add('hidden');
+                    showToast('안내 배너를 닫았습니다.', 'info');
+                });
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. Firebase 인증 및 Firestore / 로컬 백업 데이터 동기화
         // ---------------------------------------------------------------------
         function getLocalStorageKey(suffix) {
             const uidPart = currentUser ? currentUser.uid : 'local-teacher';
@@ -781,11 +826,11 @@
             try {
                 const savedBase = localStorage.getItem(getLocalStorageKey('baseTimetable'));
                 const savedWeeks = localStorage.getItem(getLocalStorageKey('weeksData'));
-                baseTimetable = savedBase ? JSON.parse(savedBase) : JSON.parse(JSON.stringify(DEFAULT_BASE_TIMETABLE));
+                baseTimetable = savedBase ? JSON.parse(savedBase) : {};
                 weeksData = savedWeeks ? JSON.parse(savedWeeks) : {};
             } catch (e) {
                 console.error("로컬 저장소 읽기 오류:", e);
-                baseTimetable = JSON.parse(JSON.stringify(DEFAULT_BASE_TIMETABLE));
+                baseTimetable = {};
                 weeksData = {};
             }
         }
@@ -813,10 +858,23 @@
                 uidSpan.textContent = `${user.email || user.uid}`;
             } else {
                 text.textContent = 'Google 로그인';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-300';
                 btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 border border-indigo-600 text-white text-xs font-bold shadow-xs transition cursor-pointer';
                 uidSpan.textContent = '미로그인 (현재 브라우저 임시 저장 중)';
             }
+        }
+
+        function isInAppBrowser() {
+            const ua = navigator.userAgent || '';
+            return /KAKAOTALK|NAVER\(inapp|Line\/|BAND\/|Instagram|FBAN|FBAV|everytimeApp|; wv\)/i.test(ua);
+        }
+
+        // 공용 PC(교실·교무실)를 위해 로그아웃할 때 이 브라우저에 남은 내 사본을 지움 (클라우드 데이터는 그대로)
+        function clearLocalCopyForUser(uid) {
+            try {
+                localStorage.removeItem(`${appId}_${uid}_baseTimetable`);
+                localStorage.removeItem(`${appId}_${uid}_weeksData`);
+            } catch (e) { /* 무시 */ }
         }
 
         async function handleGoogleAuthClick() {
@@ -827,8 +885,17 @@
             if (currentUser && !currentUser.isAnonymous) {
                 const ok = await showConfirm('로그아웃', 'Google 계정에서 로그아웃하시겠습니까? (클라우드 데이터는 안전하게 보관됩니다.)');
                 if (!ok) return;
+                const leavingUid = currentUser.uid;
                 await signOut(auth);
+                clearLocalCopyForUser(leavingUid);
                 showToast('로그아웃되었습니다.');
+                return;
+            }
+
+            // 카카오톡·네이버·밴드 등 앱 안의 브라우저에서는 Google이 로그인을 막음
+            if (isInAppBrowser()) {
+                await showConfirm('다른 브라우저에서 열어주세요',
+                    '카카오톡·네이버 같은 앱 안에서 연 화면에서는 Google 로그인이 막혀 있습니다.\n\n오른쪽 위(또는 아래) 메뉴에서 [다른 브라우저로 열기]를 누르거나, 주소를 복사해 크롬·사파리·엣지에서 열어주세요.\n\n' + location.href);
                 return;
             }
 
@@ -836,10 +903,12 @@
                 const provider = new GoogleAuthProvider();
                 provider.setCustomParameters({ prompt: 'select_account' });
                 await signInWithPopup(auth, provider);
-                showToast('Google 계정으로 로그인되어 클라우드와 동기화됩니다.');
+                showToast('Google 계정으로 로그인되어 개인 클라우드와 동기화됩니다.');
             } catch (error) {
                 console.error('Google 로그인 오류:', error);
-                if (error.code === 'auth/unauthorized-domain') {
+                if (error.code === 'auth/popup-blocked') {
+                    showToast('팝업이 차단되었습니다. 주소창 오른쪽의 팝업 차단 표시를 눌러 허용한 뒤 다시 로그인해주세요.', 'error');
+                } else if (error.code === 'auth/unauthorized-domain') {
                     showToast('Firebase 콘솔 > Authentication > 설정 > 승인된 도메인에 현재 웹사이트 주소를 추가해주세요.', 'error');
                 } else if (error.code !== 'auth/popup-closed-by-user') {
                     showToast(`로그인 실패: ${error.message}`, 'error');
@@ -896,29 +965,69 @@
             }
         }
 
+        // 로그인 전에 이 브라우저에 임시로 적어 둔 내용이 있고 내 클라우드가 비어 있으면 옮길지 물어봄
+        async function offerMoveTempDataToCloud(uid) {
+            const tempBaseKey = `${appId}_local-teacher_baseTimetable`;
+            const tempWeeksKey = `${appId}_local-teacher_weeksData`;
+            let tempBase = {}, tempWeeks = {};
+            try {
+                tempBase = JSON.parse(localStorage.getItem(tempBaseKey) || '{}') || {};
+                tempWeeks = JSON.parse(localStorage.getItem(tempWeeksKey) || '{}') || {};
+            } catch (e) { return; }
+            const hasWeekContent = Object.values(tempWeeks).some(w => w && w.slots && Object.keys(w.slots).length > 0);
+            if (Object.keys(tempBase).length === 0 && !hasWeekContent) return;
+
+            const ok = await showConfirm('임시 저장 내용 옮기기',
+                '로그인 전에 이 브라우저에 적어 둔 시간표·진도가 있습니다.\n내 Google 계정 클라우드로 옮길까요?\n\n(공용 PC라서 다른 선생님이 적은 내용이라면 [취소]를 눌러주세요.)');
+            if (!ok || !currentUser || currentUser.uid !== uid) return;
+
+            if (Object.keys(tempBase).length > 0) await saveBaseToFirestore(tempBase);
+            for (const [weekKey, weekObj] of Object.entries(tempWeeks)) {
+                if (weekObj && weekObj.slots && Object.keys(weekObj.slots).length > 0) {
+                    await saveWeekToFirestore(weekKey, weekObj);
+                }
+            }
+            localStorage.removeItem(tempBaseKey);
+            localStorage.removeItem(tempWeeksKey);
+            renderTimetable();
+            updateClassFilterDropdown();
+            updateSuggestions();
+            showToast('임시 저장 내용을 내 클라우드로 옮겼습니다.');
+        }
+
         function subscribeUserData(uid) {
             if (!db || !uid) return;
 
             let baseLoaded = false;
             let weeksLoaded = false;
 
+            let cloudBaseExists = false;
+            let cloudWeeksCount = 0;
+            let migrationChecked = false;
+
             const tryInitialRender = () => {
                 if (!baseLoaded || !weeksLoaded) return;
+                if (!migrationChecked) {
+                    migrationChecked = true;
+                    if (!cloudBaseExists && cloudWeeksCount === 0) {
+                        offerMoveTempDataToCloud(uid);
+                    }
+                }
                 ensureWeekInitializedWithBase(formatDateISO(currentMonday), false);
                 renderTimetable();
                 updateClassFilterDropdown();
                 updateSuggestions();
             };
 
-            // 1) 기초 시간표 실시간 구독 (RULE 1 경로 준수)
+            // 1) 기초 시간표 실시간 구독 (사용자 UID별 독립 경로)
             const baseDocRef = doc(db, 'artifacts', appId, 'users', uid, 'settings', 'baseTimetable');
             unsubscribeBase = onSnapshot(baseDocRef, async (snap) => {
+                if (snap.exists()) cloudBaseExists = true;
                 if (snap.exists() && snap.data().slots) {
                     baseTimetable = snap.data().slots;
                 } else {
-                    // 최초 접속 시 선생님 시간표 이미지를 기본 기초 시간표로 자동 등록
-                    baseTimetable = JSON.parse(JSON.stringify(DEFAULT_BASE_TIMETABLE));
-                    await saveBaseToFirestore(baseTimetable);
+                    // 신규 사용자는 깨끗한 빈 기초 시간표로 시작
+                    baseTimetable = {};
                 }
                 saveToLocalFallback();
                 baseLoaded = true;
@@ -930,7 +1039,7 @@
                 tryInitialRender();
             });
 
-            // 2) 전체 주차 진도표 데이터 실시간 구독 (RULE 1, 2 준수 - 단순 collection 조회)
+            // 2) 전체 주차 진도표 데이터 실시간 구독 (사용자 UID별 독립 경로)
             const weeksColRef = collection(db, 'artifacts', appId, 'users', uid, 'weeks');
             unsubscribeWeeks = onSnapshot(weeksColRef, (querySnap) => {
                 const loadedWeeks = {};
@@ -938,6 +1047,7 @@
                     loadedWeeks[docSnap.id] = docSnap.data();
                 });
                 weeksData = loadedWeeks;
+                cloudWeeksCount = querySnap.size;
                 saveToLocalFallback();
                 weeksLoaded = true;
                 tryInitialRender();
@@ -1002,7 +1112,6 @@
         }
 
         // 아직 한 번도 생성되지 않은 새로운 주를 열었을 때만 기초 시간표 자동 적용
-        // 이미 생성(_initialized: true)된 주라면 사용자가 모든 칸을 지웠더라도 다시 채우지 않음
         function ensureWeekInitializedWithBase(weekKey, forceOverwriteEmpty = false) {
             const existing = weeksData[weekKey];
 
@@ -1035,12 +1144,12 @@
                 return;
             }
 
-            // 2) 이미 한 번이라도 초기화된 주차(사용자가 모든 칸을 지운 주차 포함)면 절대 덮어쓰지 않음
+            // 2) 이미 한 번이라도 초기화된 주차면 덮어쓰지 않음
             if (existing && (existing._initialized || (existing.slots && Object.keys(existing.slots).length > 0))) {
                 return;
             }
 
-            // 3) 처음 방문하는 미초기화 주차인 경우에만 기초 시간표 적용 후 _initialized: true 기록
+            // 3) 처음 방문하는 미초기화 주차이고 기초 시간표가 설정되어 있는 경우에만 자동 적용
             if (!baseTimetable || Object.keys(baseTimetable).length === 0) return;
 
             const newSlots = {};
@@ -1061,7 +1170,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 5. 시간표 그리드 렌더링
+        // 6. 시간표 그리드 렌더링
         // ---------------------------------------------------------------------
         function renderTimetable() {
             const weekKey = formatDateISO(currentMonday);
@@ -1072,9 +1181,7 @@
             document.getElementById('printDateStr').textContent = formatDateISO(new Date());
             document.getElementById('hiddenDatePicker').value = weekKey;
 
-            // 요일별 헤더 날짜 및 오늘 강조
             const todayStr = formatDateISO(new Date());
-            const dayNames = ['월요일', '화요일', '수요일', '목요일', '금요일'];
             for (let d = 0; d < 5; d++) {
                 const dayDate = addDays(currentMonday, d);
                 const dayDateStr = formatDateISO(dayDate);
@@ -1103,7 +1210,6 @@
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50/40 transition';
 
-                // 교시 열
                 const tdPeriod = document.createElement('td');
                 tdPeriod.className = 'py-3 px-2 text-center bg-slate-50/80 border-r border-slate-200 align-middle';
                 tdPeriod.innerHTML = `
@@ -1111,7 +1217,6 @@
                 `;
                 tr.appendChild(tdPeriod);
 
-                // 월~금 셀
                 for (let d = 0; d < 5; d++) {
                     const slotKey = `${d}-${p}`;
                     const cellData = slots[slotKey];
@@ -1120,7 +1225,6 @@
                     td.dataset.day = d;
                     td.dataset.period = p;
 
-                    // 학반 필터 적용 시 흐림 처리
                     const isDimmed = selectedClassFilter !== 'ALL' && (!cellData || cellData.className !== selectedClassFilter);
                     if (isDimmed) {
                         td.classList.add('opacity-35');
@@ -1166,7 +1270,6 @@
                             </div>
                         `;
                     } else {
-                        // 빈 칸
                         td.innerHTML = `
                             <div class="h-full rounded-xl border border-dashed border-transparent group-hover:border-slate-300 group-hover:bg-slate-50/80 flex flex-col items-center justify-center text-slate-300 group-hover:text-slate-400 transition no-print">
                                 <i data-lucide="plus" class="w-4 h-4 mb-0.5"></i>
@@ -1196,7 +1299,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 6. 수업 상세 편집 모달 및 진도 밀기 / 당기기 핵심 엔진
+        // 7. 수업 상세 편집 모달 및 진도 밀기 / 당기기 핵심 엔진
         // ---------------------------------------------------------------------
         function openLessonModal(dayIdx, periodIdx) {
             const weekKey = formatDateISO(currentMonday);
@@ -1232,7 +1335,6 @@
             modal.classList.remove('flex');
         }
 
-        // 수업 저장 처리
         document.getElementById('lessonForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const d = parseInt(document.getElementById('editDayIndex').value, 10);
@@ -1259,7 +1361,6 @@
             showToast('수업 내용이 저장되었습니다.');
         });
 
-        // 칸 비우기
         document.getElementById('btnDeleteLesson').addEventListener('click', async () => {
             const confirmed = await showConfirm('수업 칸 비우기', '이 교시의 과목, 학습 주제, 결과생 기록을 모두 지우시겠습니까?');
             if (!confirmed) return;
@@ -1284,10 +1385,7 @@
         });
 
         /**
-         * [핵심 알고리즘] 동일 학반 + 동일 과목의 이후 수업 슬롯 체인 탐색
-         * 현재 주차의 현재 교시부터 시작하여 미래 최대 16주(약 1학기 분량)까지 탐색합니다.
-         * 아직 데이터가 생성되지 않은 미래 주차라도 기초 시간표(baseTimetable)에 해당 학반·과목이 있으면
-         * 자동으로 미래 주차를 생성하여 진도가 끊기지 않고 자연스럽게 밀리도록 처리합니다!
+         * [핵심 알고리즘] 동일 학반 + 동일 과목의 이후 수업 슬롯 체인 탐색 (최대 16주)
          */
         function collectMatchingLessonChain(startMonday, startDay, startPeriod, targetClass, targetSubject, maxWeeks = 16) {
             const chain = [];
@@ -1297,7 +1395,6 @@
                 const monDate = addDays(startMonday, w * 7);
                 const wKey = formatDateISO(monDate);
 
-                // 아직 한 번도 열리지 않은 미래 주차일 때만 기초 시간표를 바탕으로 가상 생성
                 const isAlreadyInitialized = workingWeeks[wKey] && (workingWeeks[wKey]._initialized || (workingWeeks[wKey].slots && Object.keys(workingWeeks[wKey].slots).length > 0));
                 if (!isAlreadyInitialized && baseTimetable && Object.keys(baseTimetable).length > 0) {
                     const generatedSlots = {};
@@ -1321,7 +1418,6 @@
 
                 for (let d = 0; d < 5; d++) {
                     for (let p = 0; p < 6; p++) {
-                        // 시작점 이전 슬롯은 건너뜀
                         if (w === 0) {
                             if (d < startDay) continue;
                             if (d === startDay && p < startPeriod) continue;
@@ -1364,7 +1460,6 @@
             );
             if (!confirmed) return;
 
-            // 먼저 현재 입력창의 내용을 현재 주차 데이터에 반영한 상태에서 체인 계산
             const currentWeekKey = formatDateISO(currentMonday);
             if (!weeksData[currentWeekKey]) weeksData[currentWeekKey] = { _initialized: true, slots: {} };
             weeksData[currentWeekKey]._initialized = true;
@@ -1379,27 +1474,23 @@
             const { chain, workingWeeks } = collectMatchingLessonChain(currentMonday, d, p, targetClass, targetSubject, 16);
 
             if (chain.length <= 1) {
-                showToast('이후 주차에 편성된 동일 학반·과목 수업이 없습니다. 기초 시간표를 먼저 설정해보세요.', 'info');
+                showToast('이후 주차에 편성된 동일 학반·과목 수업이 없습니다. [기초 시간표]를 먼저 설정해보세요.', 'info');
                 return;
             }
 
-            // 각 슬롯의 기존 topic 추출
             const topics = chain.map(item => workingWeeks[item.weekKey].slots[item.slotKey].topic || '');
-
-            // 뒤에서부터 한 칸씩 밀기 (chain[i].topic = topics[i - 1])
             const modifiedWeekKeys = new Set();
+
             for (let i = chain.length - 1; i >= 1; i--) {
                 const targetItem = chain[i];
                 const slotObj = workingWeeks[targetItem.weekKey].slots[targetItem.slotKey];
                 slotObj.topic = topics[i - 1];
-                // 밀려난 수업이 비어있지 않으면 상태를 예정으로 설정
                 if (slotObj.topic && slotObj.status === 'canceled') {
                     slotObj.status = 'planned';
                 }
                 modifiedWeekKeys.add(targetItem.weekKey);
             }
 
-            // 시작 칸(chain[0])은 진도가 밀려났으므로 주제를 비우고 상태를 '휴강·행사(canceled)'로 변경 (결과생은 유지)
             const firstItem = chain[0];
             const firstSlot = workingWeeks[firstItem.weekKey].slots[firstItem.slotKey];
             firstSlot.topic = '';
@@ -1408,7 +1499,6 @@
 
             closeLessonModal();
 
-            // 변경된 모든 주차 저장
             for (const wKey of modifiedWeekKeys) {
                 await saveWeekToFirestore(wKey, workingWeeks[wKey]);
             }
@@ -1463,7 +1553,6 @@
             const topics = chain.map(item => workingWeeks[item.weekKey].slots[item.slotKey].topic || '');
             const modifiedWeekKeys = new Set();
 
-            // 앞에서부터 한 칸씩 당기기 (chain[i].topic = topics[i + 1])
             for (let i = 0; i < chain.length - 1; i++) {
                 const targetItem = chain[i];
                 const slotObj = workingWeeks[targetItem.weekKey].slots[targetItem.slotKey];
@@ -1474,7 +1563,6 @@
                 modifiedWeekKeys.add(targetItem.weekKey);
             }
 
-            // 마지막 탐색 슬롯은 비움
             const lastItem = chain[chain.length - 1];
             workingWeeks[lastItem.weekKey].slots[lastItem.slotKey].topic = '';
             modifiedWeekKeys.add(lastItem.weekKey);
@@ -1490,7 +1578,7 @@
         });
 
         // ---------------------------------------------------------------------
-        // 7. 기초 시간표(고정 시간표) 관리 모달 로직
+        // 8. 기초 시간표(고정 시간표) 관리 모달 로직
         // ---------------------------------------------------------------------
         function openBaseTimetableModal() {
             const tbody = document.getElementById('baseTimetableBody');
@@ -1507,7 +1595,7 @@
                     td.className = 'p-1.5 border border-slate-200 bg-white';
                     td.innerHTML = `
                         <div class="space-y-1">
-                            <input type="text" data-base-key="${key}" data-field="className" value="${escapeHtml(cell.className)}" placeholder="학반 (예: 중1-1)" class="w-full px-2 py-1 rounded border border-slate-200 text-[11px] font-semibold focus:outline-none focus:border-indigo-500">
+                            <input type="text" data-base-key="${key}" data-field="className" value="${escapeHtml(cell.className)}" placeholder="학반 (예: 1-1)" class="w-full px-2 py-1 rounded border border-slate-200 text-[11px] font-semibold focus:outline-none focus:border-indigo-500">
                             <input type="text" data-base-key="${key}" data-field="subject" value="${escapeHtml(cell.subject)}" placeholder="과목명" class="w-full px-2 py-1 rounded border border-slate-200 text-[11px] focus:outline-none focus:border-indigo-500">
                         </div>
                     `;
@@ -1544,14 +1632,12 @@
             showToast('현재 주의 학반·과목 구성을 불러왔습니다. 저장 버튼을 눌러 확정하세요.', 'info');
         });
 
-        // 선생님의 기본 시간표(월~금 교시표)로 기초 시간표 폼 초기화
-        document.getElementById('btnResetDefaultBase').addEventListener('click', () => {
+        // 기초 시간표 입력 폼 전체 비우기
+        document.getElementById('btnClearBaseForm').addEventListener('click', () => {
             document.querySelectorAll('#baseTimetableBody input').forEach(input => {
-                const key = input.dataset.baseKey;
-                const field = input.dataset.field;
-                input.value = DEFAULT_BASE_TIMETABLE[key]?.[field] || '';
+                input.value = '';
             });
-            showToast('선생님의 기본 시간표로 폼을 채웠습니다. [기초 시간표 저장]을 눌러 확정하세요.', 'info');
+            showToast('입력 칸을 모두 비웠습니다. [기초 시간표 저장]을 누르면 반영됩니다.', 'info');
         });
 
         // 기초 시간표 저장 버튼
@@ -1564,7 +1650,6 @@
                 newBase[key][field] = input.value.trim();
             });
 
-            // 빈 항목 정리
             for (const key of Object.keys(newBase)) {
                 if (!newBase[key].className && !newBase[key].subject) {
                     delete newBase[key];
@@ -1573,11 +1658,12 @@
 
             await saveBaseToFirestore(newBase);
             closeBaseTimetableModal();
+            updateClassFilterDropdown();
             updateSuggestions();
             showToast('기초 시간표가 저장되었습니다. 새 주차 이동 시 자동 적용됩니다.');
         });
 
-        // 이번 주 전체 비우기 버튼 (기초 시간표가 다시 덮어쓰지 않도록 _initialized: true 유지)
+        // 이번 주 전체 비우기 버튼
         document.getElementById('btnClearCurrentWeek').addEventListener('click', async () => {
             const confirmed = await showConfirm(
                 '이번 주 전체 비우기',
@@ -1596,7 +1682,7 @@
         // 현재 주에 기초 시간표 수동 적용 버튼
         document.getElementById('btnApplyBaseToCurrentWeek').addEventListener('click', async () => {
             if (!baseTimetable || Object.keys(baseTimetable).length === 0) {
-                showToast('먼저 상단의 [기초 시간표]에서 기본 시간표를 등록해주세요.', 'info');
+                showToast('먼저 상단의 [기초 시간표]에서 선생님의 기본 시간표를 등록해주세요.', 'info');
                 openBaseTimetableModal();
                 return;
             }
@@ -1609,7 +1695,7 @@
         });
 
         // ---------------------------------------------------------------------
-        // 8. 필터, 자동완성(datalist), 백업/복원 및 네비게이션 이벤트
+        // 9. 필터, 자동완성(datalist), 백업/복원 및 네비게이션 이벤트
         // ---------------------------------------------------------------------
         function updateClassFilterDropdown() {
             const select = document.getElementById('filterClassSelect');
@@ -1728,7 +1814,6 @@
         document.getElementById('btnSaveFirebaseConfig').addEventListener('click', () => {
             const raw = document.getElementById('inputFirebaseConfig').value.trim();
             try {
-                // JS 객체 형태(키에 따옴표 없는 경우)로 붙여넣어도 파싱 가능하도록 보정
                 const normalized = raw
                     .replace(/^const\s+\w+\s*=\s*/, '')
                     .replace(/;$/, '')
@@ -1747,7 +1832,7 @@
 
         document.getElementById('btnResetFirebaseConfig').addEventListener('click', () => {
             localStorage.removeItem('custom_firebase_config_json');
-            showToast('기본 프로젝트(sweetsummer-tools) 설정으로 복원되었습니다. 새로고침합니다.');
+            showToast('기본 공용 클라우드 설정으로 복원되었습니다. 새로고침합니다.');
             setTimeout(() => location.reload(), 800);
         });
 
@@ -1755,7 +1840,7 @@
         document.getElementById('btnExportJson').addEventListener('click', () => {
             const exportPayload = {
                 exportedAt: new Date().toISOString(),
-                appName: '스마트 주간진도표',
+                appName: '주간진도표 및 수업 진도 관리',
                 baseTimetable,
                 weeksData
             };
@@ -1817,6 +1902,7 @@
         // 앱 시작
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
+            initOnboardingBanner();
             initFirebaseAndAuth();
         });
     </script>

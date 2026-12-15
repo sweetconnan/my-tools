@@ -581,6 +581,48 @@
       align-items: center;
     }
 
+    .admin-email-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .admin-email-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-sub);
+      font-size: 14px;
+    }
+
+    .admin-email-row .addr {
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .admin-email-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .admin-help {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.6;
+      word-break: keep-all;
+      margin: 0 0 10px;
+    }
+
     .data-table {
       width: 100%;
       border-collapse: collapse;
@@ -844,6 +886,16 @@
         </div>
 
         <div class="panel-box">
+          <h3 class="panel-title">🔑 관리자 대시보드 접근 계정 관리</h3>
+          <p class="admin-help">여기에 등록한 Google 이메일로 로그인하면 이 관리자 대시보드에 들어올 수 있습니다. 등록된 관리자는 모든 학급을 보고 수정할 수 있으니 꼭 필요한 분만 등록해 주세요.</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input id="newAdminEmail" type="email" placeholder="추가할 관리자 Google 이메일 (예: teacher@school.kr)" style="flex: 1; min-width: 220px;" />
+            <button id="addAdminBtn" class="primary-pill-btn">+ 관리자 추가</button>
+          </div>
+          <div id="adminEmailList" class="admin-email-list"></div>
+        </div>
+
+        <div class="panel-box">
           <h3 class="panel-title">
             <span>🎁 현장 실물 토큰 교환 및 전교생 현황 (5도장 = 1토큰)</span>
             <button id="exportCsvBtn" class="primary-pill-btn" style="background: var(--success);">📥 엑셀(CSV) 다운로드</button>
@@ -963,7 +1015,10 @@
       getDocs,
       deleteDoc,
       onSnapshot,
-      runTransaction
+      runTransaction,
+      query,
+      where,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -986,6 +1041,24 @@
     const provider = new GoogleAuthProvider();
 
     const isAdminRoute = window.location.hash === "#admin";
+    const normEmail = (v) => String(v || "").trim().toLowerCase();
+    const isOwnerEmail = (email) => ADMIN_EMAILS.map(normEmail).includes(normEmail(email));
+    const escHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    let isAdminUser = false;
+    let adminEmailDocs = [];
+    let unsubAdmins = null;
+
+    // 기본 관리자(코드에 적힌 이메일)이거나, pbs_admins 컬렉션에 등록된 이메일이면 관리자
+    async function checkIsAdmin(user) {
+      if (!user || !user.email) return false;
+      if (isOwnerEmail(user.email)) return true;
+      try {
+        const snap = await getDoc(doc(db, "pbs_admins", normEmail(user.email)));
+        return snap.exists();
+      } catch (e) {
+        return false;
+      }
+    }
 
     const ICONS = {
       posture: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2"><circle cx="12" cy="5" r="3"/><path d="M9 11h6l1 6H8l1-6z"/><path d="M7 21h10"/></svg>`,
@@ -1109,10 +1182,11 @@
       if (unsubConfig) unsubConfig();
       unsubClasses.forEach((u) => u());
       unsubClasses = [];
+      if (unsubAdmins) { unsubAdmins(); unsubAdmins = null; }
 
       const configRef = doc(db, "pbs_meta", "school_config");
       const configSnap = await getDoc(configRef);
-      if (!configSnap.exists()) {
+      if (!configSnap.exists() && isAdminUser) {
         await setDoc(configRef, schoolConfig);
       }
 
@@ -1123,26 +1197,42 @@
       });
 
       const classesCol = collection(db, "pbs_classes");
-      const initialSnap = await getDocs(classesCol);
-      if (initialSnap.empty) {
+      const emailRaw = (user.email || "").trim();
+      const emailLower = normEmail(user.email);
+      // 관리자는 전체 학급, 담임교사는 자기 이메일이 배정된 학급만 불러온다 (보안 규칙과 일치)
+      const classesQuery = isAdminUser
+        ? classesCol
+        : query(classesCol, where("teacherEmails", "array-contains-any", [...new Set([emailRaw, emailLower])]));
+
+      if (isAdminUser) {
+        unsubAdmins = onSnapshot(
+          collection(db, "pbs_admins"),
+          (snap) => {
+            adminEmailDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            if (isAdminRoute) renderAdmin();
+          },
+          () => { adminEmailDocs = []; }
+        );
+      }
+
+      const initialSnap = isAdminUser ? await getDocs(classesCol) : null;
+      if (initialSnap && initialSnap.empty) {
         await setDoc(doc(db, "pbs_classes", "class_elem_1"), {
           dept: "초",
           name: "초1",
-          teacherEmails: [user.email],
+          teacherEmails: [emailLower],
           classRules: [{ text: "자리에서 일어날 때는 손을 들어요.", icon: "hand", imgUrl: "" }],
           students: [],
           praiseNotes: []
         });
       }
 
-      const unsubAll = onSnapshot(classesCol, (querySnap) => {
+      const unsubAll = onSnapshot(classesQuery, (querySnap) => {
         const nextMap = {};
-        const emailLower = (user.email || "").toLowerCase();
-        const adminFlag = ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(emailLower);
 
         querySnap.forEach((d) => {
           const data = d.data();
-          const allowed = adminFlag || (data.teacherEmails || []).map((e) => e.toLowerCase()).includes(emailLower);
+          const allowed = isAdminUser || (data.teacherEmails || []).map(normEmail).includes(emailLower);
           if (allowed) {
             nextMap[d.id] = { id: d.id, ...data };
           }
@@ -2355,7 +2445,7 @@
           <td><strong>${c.dept}</strong></td>
           <td><strong>${c.name}</strong></td>
           <td>${(c.students || []).length}명</td>
-          <td>${(c.teacherEmails || []).join(", ") || "-"}</td>
+          <td>${escHtml((c.teacherEmails || []).join(", ")) || "-"}</td>
           <td>
             <button class="ghost-btn" data-edit-teachers="${c.id}">담임 수정</button>
             <button class="tool-mini tool-deduct" data-del-class="${c.id}">삭제</button>
@@ -2388,7 +2478,67 @@
         });
       });
       document.getElementById("adminStudentTable").innerHTML = rows.join("");
+      renderAdminEmails();
     }
+
+    function renderAdminEmails() {
+      const me = normEmail(currentUser?.email);
+      const owners = ADMIN_EMAILS.map(normEmail);
+      const extra = adminEmailDocs
+        .map((d) => d.id)
+        .filter((id) => !owners.includes(id))
+        .sort();
+      const rowsHtml = [
+        ...owners.map((e) => `
+          <div class="admin-email-row">
+            <span class="addr">${escHtml(e)}</span>
+            <span class="admin-email-tag">기본 관리자</span>
+          </div>`),
+        ...extra.map((e) => `
+          <div class="admin-email-row">
+            <span class="addr">${escHtml(e)}${e === me ? " (나)" : ""}</span>
+            ${e === me
+              ? `<span class="admin-email-tag">로그인 중</span>`
+              : `<button class="tool-mini tool-deduct" data-del-admin="${escHtml(e)}">삭제</button>`}
+          </div>`)
+      ];
+      document.getElementById("adminEmailList").innerHTML = rowsHtml.join("");
+    }
+
+    document.getElementById("addAdminBtn").addEventListener("click", async () => {
+      const input = document.getElementById("newAdminEmail");
+      const email = normEmail(input.value);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert("이메일 주소를 정확히 입력해 주세요.");
+      if (isOwnerEmail(email) || adminEmailDocs.some((d) => d.id === email)) {
+        return alert("이미 등록된 관리자입니다.");
+      }
+      try {
+        await setDoc(doc(db, "pbs_admins", email), {
+          email,
+          addedBy: normEmail(currentUser?.email),
+          addedAt: serverTimestamp()
+        });
+        input.value = "";
+      } catch (e) {
+        alert("관리자를 추가하지 못했습니다. Firebase 보안 규칙이 적용되었는지 확인해 주세요.\n(" + (e.code || e.message) + ")");
+      }
+    });
+
+    document.getElementById("newAdminEmail").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("addAdminBtn").click();
+    });
+
+    document.getElementById("adminEmailList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-del-admin]");
+      if (!btn) return;
+      const email = btn.dataset.delAdmin;
+      if (!confirm(`'${email}' 계정의 관리자 권한을 삭제할까요?`)) return;
+      try {
+        await deleteDoc(doc(db, "pbs_admins", email));
+      } catch (err) {
+        alert("삭제하지 못했습니다.\n(" + (err.code || err.message) + ")");
+      }
+    });
 
     document.getElementById("adminAddSchoolRuleBtn").addEventListener("click", () => {
       schoolConfig.schoolRules = schoolConfig.schoolRules || [];
@@ -2422,7 +2572,7 @@
       const dept = document.getElementById("newClassDept").value;
       const name = document.getElementById("newClassName").value.trim();
       if (!name) return alert("학급명을 입력해 주세요.");
-      const emails = document.getElementById("newClassTeachers").value.split(",").map((v) => v.trim()).filter(Boolean);
+      const emails = document.getElementById("newClassTeachers").value.split(",").map(normEmail).filter(Boolean);
       const id = "class_" + Date.now();
       await setDoc(doc(db, "pbs_classes", id), {
         dept,
@@ -2443,7 +2593,7 @@
         const cls = accessibleClasses[editBtn.dataset.editTeachers];
         const next = prompt(`'${cls.name}' 담임교사 구글 이메일을 입력하세요 (쉼표 구분):`, (cls.teacherEmails || []).join(", "));
         if (next !== null) {
-          cls.teacherEmails = next.split(",").map((v) => v.trim()).filter(Boolean);
+          cls.teacherEmails = next.split(",").map(normEmail).filter(Boolean);
           await saveClassDoc(cls.id);
         }
       } else if (delBtn) {
@@ -2498,6 +2648,8 @@
       const shell = document.getElementById("shell");
 
       if (!user) {
+        isAdminUser = false;
+        if (unsubAdmins) { unsubAdmins(); unsubAdmins = null; }
         shell.classList.remove("admin-mode");
         document.getElementById("loginScreen").style.display = "flex";
         document.getElementById("classroomView").style.display = "none";
@@ -2505,11 +2657,10 @@
         return;
       }
 
-      const emailLower = (user.email || "").toLowerCase();
-      const isAuthorizedAdmin = ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(emailLower);
+      isAdminUser = await checkIsAdmin(user);
 
       if (isAdminRoute) {
-        if (!isAuthorizedAdmin) {
+        if (!isAdminUser) {
           alert("관리자 권한이 없는 계정입니다. 지정된 관리자 Google 계정으로 로그인해 주세요.");
           await signOut(auth);
           return;

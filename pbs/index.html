@@ -953,14 +953,13 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+  getAuth,
+  GoogleAuthProvider,
+  signInWithRedirect, // 기존 signInWithPopup 대신 변경
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
     import {
       getFirestore,
       doc,
@@ -1752,7 +1751,7 @@
     });
 
     // ================= 로그인 / 권한 라우팅 =================
-    document.getElementById("googleLoginBtn").addEventListener("click", () => signInWithPopup(auth, provider));
+    document.getElementById("googleLoginBtn").addEventListener("click", () => signInWithRedirect(auth, provider));
     document.getElementById("adminLogoutBtn").addEventListener("click", () => signOut(auth));
 
     if (isAdminRoute) {

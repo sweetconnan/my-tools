@@ -2,6 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ===== 1. 기존 앱 규칙 (유지) =====
+    match /artifacts/{appId}/users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
     // ===== PBS 사이드바 (pbs_ 로 시작하는 컬렉션) =====
     function pbsSignedIn() {
       return request.auth != null
@@ -44,14 +49,10 @@ service cloud.firestore {
             && request.resource.data.teacherEmails == resource.data.teacherEmails);
     }
 
-    // 학교 공통 설정(공통 규칙, 교사 PIN)
+    // 학교 공통 설정(공통 규칙, 교사 PIN): 로그인한 교사는 읽기, 수정은 관리자만
     match /pbs_meta/{docId} {
       allow read: if pbsSignedIn();
-      allow create: if pbsIsAdmin();
-      // 교사도 공통 규칙은 고칠 수 있지만 PIN은 관리자만 변경
-      allow update: if pbsIsAdmin()
-        || (pbsSignedIn() && request.resource.data.get('teacherPin', null) == resource.data.get('teacherPin', null));
-      allow delete: if pbsIsAdmin();
+      allow write: if pbsIsAdmin();
     }
   }
 }

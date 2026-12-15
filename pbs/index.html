@@ -1653,8 +1653,16 @@
         cls.classRules = draftClassRules.filter((r) => r.text.trim());
         await saveClassDoc(activeClassId);
       }
-      schoolConfig.schoolRules = draftSchoolRules.filter((r) => r.text.trim());
-      await setDoc(doc(db, "pbs_meta", "school_config"), schoolConfig);
+      const nextSchoolRules = draftSchoolRules.filter((r) => r.text.trim());
+      const schoolChanged = JSON.stringify(nextSchoolRules) !== JSON.stringify(schoolConfig.schoolRules || []);
+      if (schoolChanged) {
+        if (isAdminUser) {
+          schoolConfig.schoolRules = nextSchoolRules;
+          await setDoc(doc(db, "pbs_meta", "school_config"), schoolConfig);
+        } else {
+          alert("학급 규칙은 저장했어요. 학교 공통 규칙은 관리자만 바꿀 수 있어서 저장하지 않았어요.");
+        }
+      }
       closeModal("rulesModal");
     });
 

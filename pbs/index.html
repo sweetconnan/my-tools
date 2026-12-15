@@ -217,8 +217,8 @@
     }
 
     .rule-thumb {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 12px;
       background: #fff;
       border: 1px solid var(--border);
@@ -227,6 +227,12 @@
       justify-content: center;
       flex-shrink: 0;
       overflow: hidden;
+    }
+
+    .rule-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .rule-text {
@@ -497,7 +503,7 @@
       cursor: default;
     }
 
-    /* 하단 칭찬게시판 오픈 버튼 */
+    /* 하단 칭찬게시판 새 창 오픈 버튼 */
     .bottom-board-bar {
       padding: 4px 14px 24px;
     }
@@ -505,9 +511,9 @@
     .open-board-btn {
       width: 100%;
       padding: 14px;
-      background: var(--surface);
-      color: var(--text-main);
-      border: 1px solid var(--border);
+      background: #FFFBEB;
+      color: #92400E;
+      border: 1.5px solid #FDE68A;
       border-radius: var(--radius-lg);
       font-size: 15px;
       font-weight: 800;
@@ -516,109 +522,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-    }
-
-    /* ================= 학급 칭찬게시판 전체 오버레이 ================= */
-    .praise-overlay {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      z-index: 55;
-      display: none;
-      flex-direction: column;
-    }
-
-    .praise-overlay.open {
-      display: flex;
-    }
-
-    .praise-topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .praise-content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px 16px 36px;
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .praise-composer {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 20px;
-      align-items: center;
-    }
-
-    .shape-picker {
-      display: flex;
-      gap: 6px;
-    }
-
-    .shape-opt {
-      border: 1.5px solid var(--border);
-      background: var(--surface-sub);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 18px;
-      cursor: pointer;
-    }
-
-    .shape-opt.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .praise-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 14px;
-    }
-
-    .praise-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      position: relative;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 140px;
-    }
-
-    .praise-card.shape-star { background: #FFFBEB; border-color: #FDE68A; }
-    .praise-card.shape-heart { background: #FFF1F2; border-color: #FECDD3; }
-    .praise-card.shape-leaf { background: #ECFDF5; border-color: #A7F3D0; }
-    .praise-card.shape-thumb { background: #EFF6FF; border-color: #BFDBFE; }
-
-    .praise-del-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      border: none;
-      background: rgba(0, 0, 0, 0.06);
-      color: var(--text-sub);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
     /* ================= 관리자 전용 일반 웹페이지 ================= */
@@ -716,7 +620,7 @@
     .modal-box {
       background: var(--surface);
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       border-radius: 22px;
       padding: 22px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
@@ -850,9 +754,9 @@
         <div id="studentsList" style="display: flex; flex-direction: column; gap: 12px;"></div>
       </section>
 
-      <!-- 하단 칭찬게시판 열기 버튼 -->
+      <!-- 하단 칭찬게시판 새 창 열기 버튼 -->
       <div class="bottom-board-bar">
-        <button id="openPraiseBoardBtn" class="open-board-btn">💛 우리 반 칭찬게시판 열기</button>
+        <button id="openPraiseBoardBtn" class="open-board-btn">💛 우리 반 칭찬게시판 열기 (새 창)</button>
       </div>
     </div>
 
@@ -964,30 +868,6 @@
     </div>
   </div>
 
-  <!-- 학급 칭찬게시판 전체 오버레이 (팝업 차단 없는 안정적 방식) -->
-  <div id="praiseOverlay" class="praise-overlay">
-    <div class="praise-topbar">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span style="font-size: 22px;">💛</span>
-        <strong id="praiseBoardTitle" style="font-size: 18px;">우리 반 칭찬게시판</strong>
-      </div>
-      <button id="closePraiseBoardBtn" class="primary-pill-btn" style="background: var(--text-main);">✕ 도장판으로 돌아가기</button>
-    </div>
-    <div class="praise-content">
-      <div class="praise-composer">
-        <div id="shapePicker" class="shape-picker">
-          <button type="button" class="shape-opt selected" data-shape="star" data-icon="⭐">⭐</button>
-          <button type="button" class="shape-opt" data-shape="heart" data-icon="❤️">❤️</button>
-          <button type="button" class="shape-opt" data-shape="leaf" data-icon="🍃">🍃</button>
-          <button type="button" class="shape-opt" data-shape="thumb" data-icon="👍">👍</button>
-        </div>
-        <input id="praiseInput" type="text" placeholder="친구에게 전할 칭찬 내용을 적어주세요!" style="flex: 1; min-width: 200px;" />
-        <button id="addPraiseNoteBtn" class="primary-pill-btn" style="padding: 11px 18px;">게시판에 붙이기</button>
-      </div>
-      <div id="praiseNotesGrid" class="praise-grid"></div>
-    </div>
-  </div>
-
   <!-- 교사 PIN 입력 모달 -->
   <div id="pinModal" class="modal-bg">
     <div class="modal-box" style="max-width: 310px;">
@@ -1024,7 +904,7 @@
     </div>
   </div>
 
-  <!-- 규칙 편집 모달 (추가/삭제 지원) -->
+  <!-- 규칙 편집 모달 (추가/삭제 + 그림/사진 업로드 지원) -->
   <div id="rulesModal" class="modal-bg">
     <div class="modal-box">
       <h3>📌 우리 반 · 학교 규칙 관리</h3>
@@ -1032,13 +912,13 @@
         <strong style="font-size: 13.5px; color: var(--primary);">학급 규칙 목록</strong>
         <button id="addClassRuleBtn" class="ghost-btn">+ 규칙 추가</button>
       </div>
-      <div id="classRulesEditor" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;"></div>
+      <div id="classRulesEditor" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;"></div>
 
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
         <strong style="font-size: 13.5px; color: var(--text-sub);">학교 공통 규칙 목록</strong>
         <button id="addSchoolRuleInModalBtn" class="ghost-btn">+ 규칙 추가</button>
       </div>
-      <div id="schoolRulesEditorInModal" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      <div id="schoolRulesEditorInModal" style="display: flex; flex-direction: column; gap: 10px;"></div>
 
       <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
         <button class="ghost-btn" onclick="closeModal('rulesModal')">취소</button>
@@ -1122,13 +1002,12 @@
     let justStampedTarget = null;
     let pinBuffer = "";
     let pendingPinCallback = null;
-    let selectedPraiseShape = { key: "star", icon: "⭐" };
 
     let schoolConfig = {
       teacherPin: "0000",
       schoolRules: [
-        { text: "바른 자세로 수업에 참여해요.", icon: "posture" },
-        { text: "선생님과 친구에게 고운 말을 써요.", icon: "kindword" }
+        { text: "바른 자세로 수업에 참여해요.", icon: "posture", imgUrl: "" },
+        { text: "선생님과 친구에게 고운 말을 써요.", icon: "kindword", imgUrl: "" }
       ]
     };
 
@@ -1249,7 +1128,7 @@
           dept: "초",
           name: "초1",
           teacherEmails: [user.email],
-          classRules: [{ text: "자리에서 일어날 때는 손을 들어요.", icon: "hand" }],
+          classRules: [{ text: "자리에서 일어날 때는 손을 들어요.", icon: "hand", imgUrl: "" }],
           students: [],
           praiseNotes: []
         });
@@ -1275,14 +1154,8 @@
           if (activeClassId) localStorage.setItem("pbs_locked_class_id", activeClassId);
         }
 
-        if (isAdminRoute) {
-          renderAdmin();
-        } else {
-          renderClassroom();
-          if (document.getElementById("praiseOverlay").classList.contains("open")) {
-            renderPraiseBoard();
-          }
-        }
+        if (isAdminRoute) renderAdmin();
+        else renderClassroom();
       });
       unsubClasses.push(unsubAll);
     }
@@ -1330,7 +1203,9 @@
         ? `<div style="font-size:13px; color:var(--text-muted); text-align:center; padding:12px;">등록된 규칙이 없습니다.</div>`
         : rulesArr.map((r) => `
           <div class="rule-item">
-            <div class="rule-thumb">${ICONS[r.icon] || ICONS.posture}</div>
+            <div class="rule-thumb">
+              ${r.imgUrl ? `<img src="${r.imgUrl}" alt="" />` : (ICONS[r.icon] || ICONS.posture)}
+            </div>
             <div class="rule-text">${r.text}</div>
           </div>
         `).join("");
@@ -1518,24 +1393,61 @@
       renderClassroom();
     });
 
-    // 규칙 편집 모달
+    // 규칙 편집 모달 (텍스트 + 그림/사진 업로드)
     let draftClassRules = [];
     let draftSchoolRules = [];
+
+    function compressImageToDataUrl(file, maxSize = 180) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.8));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
     function renderRulesEditors() {
       const cBox = document.getElementById("classRulesEditor");
       cBox.innerHTML = draftClassRules.map((r, i) => `
-        <div style="display:flex; gap:6px;">
-          <input type="text" value="${r.text}" data-c-idx="${i}" />
-          <button class="tool-mini tool-deduct" data-del-c="${i}">삭제</button>
+        <div style="display:flex; flex-direction:column; gap:6px; padding:10px; background:var(--surface-sub); border-radius:12px;">
+          <div style="display:flex; gap:6px;">
+            <input type="text" value="${r.text}" placeholder="규칙 내용 입력" data-c-idx="${i}" />
+            <button class="tool-mini tool-deduct" data-del-c="${i}">삭제</button>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <label class="ghost-btn" style="cursor:pointer;">
+              🖼️ 사진/그림 선택
+              <input type="file" accept="image/*" data-c-img="${i}" style="display:none;" />
+            </label>
+            ${r.imgUrl ? `<span style="font-size:11.5px; color:var(--primary); font-weight:700;">이미지 첨부됨 <button type="button" class="tool-mini" data-clear-c-img="${i}">제거</button></span>` : `<span style="font-size:11.5px; color:var(--text-muted);">기본 아이콘 사용</span>`}
+          </div>
         </div>
       `).join("");
 
       const sBox = document.getElementById("schoolRulesEditorInModal");
       sBox.innerHTML = draftSchoolRules.map((r, i) => `
-        <div style="display:flex; gap:6px;">
-          <input type="text" value="${r.text}" data-s-idx="${i}" />
-          <button class="tool-mini tool-deduct" data-del-s="${i}">삭제</button>
+        <div style="display:flex; flex-direction:column; gap:6px; padding:10px; background:var(--surface-sub); border-radius:12px;">
+          <div style="display:flex; gap:6px;">
+            <input type="text" value="${r.text}" placeholder="규칙 내용 입력" data-s-idx="${i}" />
+            <button class="tool-mini tool-deduct" data-del-s="${i}">삭제</button>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <label class="ghost-btn" style="cursor:pointer;">
+              🖼️ 사진/그림 선택
+              <input type="file" accept="image/*" data-s-img="${i}" style="display:none;" />
+            </label>
+            ${r.imgUrl ? `<span style="font-size:11.5px; color:var(--primary); font-weight:700;">이미지 첨부됨 <button type="button" class="tool-mini" data-clear-s-img="${i}">제거</button></span>` : `<span style="font-size:11.5px; color:var(--text-muted);">기본 아이콘 사용</span>`}
+          </div>
         </div>
       `).join("");
     }
@@ -1551,18 +1463,29 @@
     });
 
     document.getElementById("addClassRuleBtn").addEventListener("click", () => {
-      draftClassRules.push({ text: "", icon: "hand" });
+      draftClassRules.push({ text: "", icon: "hand", imgUrl: "" });
       renderRulesEditors();
     });
 
     document.getElementById("addSchoolRuleInModalBtn").addEventListener("click", () => {
-      draftSchoolRules.push({ text: "", icon: "posture" });
+      draftSchoolRules.push({ text: "", icon: "posture", imgUrl: "" });
       renderRulesEditors();
     });
 
     document.getElementById("rulesModal").addEventListener("input", (e) => {
       if (e.target.dataset.cIdx !== undefined) draftClassRules[e.target.dataset.cIdx].text = e.target.value;
       if (e.target.dataset.sIdx !== undefined) draftSchoolRules[e.target.dataset.sIdx].text = e.target.value;
+    });
+
+    document.getElementById("rulesModal").addEventListener("change", async (e) => {
+      if (e.target.dataset.cImg !== undefined && e.target.files[0]) {
+        draftClassRules[e.target.dataset.cImg].imgUrl = await compressImageToDataUrl(e.target.files[0]);
+        renderRulesEditors();
+      }
+      if (e.target.dataset.sImg !== undefined && e.target.files[0]) {
+        draftSchoolRules[e.target.dataset.sImg].imgUrl = await compressImageToDataUrl(e.target.files[0]);
+        renderRulesEditors();
+      }
     });
 
     document.getElementById("rulesModal").addEventListener("click", (e) => {
@@ -1572,6 +1495,14 @@
       }
       if (e.target.dataset.delS !== undefined) {
         draftSchoolRules.splice(Number(e.target.dataset.delS), 1);
+        renderRulesEditors();
+      }
+      if (e.target.dataset.clearCImg !== undefined) {
+        draftClassRules[e.target.dataset.clearCImg].imgUrl = "";
+        renderRulesEditors();
+      }
+      if (e.target.dataset.clearSImg !== undefined) {
+        draftSchoolRules[e.target.dataset.clearSImg].imgUrl = "";
         renderRulesEditors();
       }
     });
@@ -1635,92 +1566,556 @@
       renderModalStudents();
     });
 
-    // ================= 칭찬게시판 전체 오버레이 렌더링 & 동작 =================
-    function renderPraiseBoard() {
+    // ================= 새 창 팝업 칭찬게시판 (모양 포스트잇 + 그림 그리기 캔버스) =================
+    document.getElementById("openPraiseBoardBtn").addEventListener("click", () => {
       const cls = accessibleClasses[activeClassId];
       if (!cls) return;
-      document.getElementById("praiseBoardTitle").textContent = `${cls.name} 우리 반 칭찬게시판`;
-      const grid = document.getElementById("praiseNotesGrid");
-      grid.innerHTML = "";
+      const popup = window.open("", `praise_board_${cls.id}`, "width=1140,height=840,resizable=yes,scrollbars=yes");
+      if (!popup) {
+        alert("브라우저 상단의 '팝업 차단'을 허용해 주시면 칭찬게시판이 별도 큰 창으로 열립니다.");
+        return;
+      }
 
-      const notes = cls.praiseNotes || [];
+      const popupHtml = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${cls.name} 우리 반 칭찬게시판</title>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F4ECE1;
+      background-image: radial-gradient(#DFD3C3 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: #191F28;
+    }
+    .topbar {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 14px 24px;
+      border-bottom: 1px solid #E5E8EB;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 22px 20px 48px;
+    }
+    .composer {
+      background: #FFFFFF;
+      border: 1px solid #E5E8EB;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      margin-bottom: 28px;
+    }
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .shape-group, .mode-group {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .shape-btn {
+      border: 2px solid #E5E8EB;
+      background: #F8FAFC;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .shape-btn.active {
+      border-color: #3182F6;
+      background: #EBF3FE;
+      color: #1D4ED8;
+    }
+    .mode-btn {
+      border: 1.5px solid #E5E8EB;
+      background: #F8FAFC;
+      color: #4E5968;
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #191F28;
+      color: #FFFFFF;
+      border-color: #191F28;
+    }
+    .text-input-row {
+      display: flex;
+      gap: 10px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 13px 16px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+    .submit-btn {
+      background: #3182F6;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 22px;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    /* 그림 그리기 캔버스 영역 */
+    .draw-box {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .draw-box.active {
+      display: flex;
+    }
+    .draw-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #F8FAFC;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid #E5E8EB;
+    }
+    .color-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .c-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 0 0 1.5px #CBD5E1;
+      cursor: pointer;
+    }
+    .c-dot.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2.5px #3182F6;
+    }
+    .tool-btn {
+      border: 1px solid #CBD5E1;
+      background: #fff;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tool-btn.active {
+      background: #EBF3FE;
+      border-color: #3182F6;
+      color: #3182F6;
+    }
+    .canvas-stage {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    canvas#drawCanvas {
+      background: #FFFFFF;
+      border: 2px dashed #94A3B8;
+      border-radius: 18px;
+      touch-action: none;
+      cursor: crosshair;
+      max-width: 100%;
+    }
+    /* 커다란 모양 포스트잇 보드 그리드 */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 22px;
+    }
+    .sticky-shape-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.1));
+      transition: transform 0.18s ease;
+    }
+    .sticky-shape-card:hover {
+      transform: scale(1.03);
+    }
+    .sticky-shape-card svg.bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .sticky-inner {
+      position: relative;
+      z-index: 2;
+      width: 62%;
+      height: 60%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-top: 8px;
+    }
+    .sticky-text {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.4;
+      color: #191F28;
+      word-break: keep-all;
+      overflow-y: auto;
+      max-height: 100%;
+    }
+    .sticky-drawing {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    .sticky-date {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(25, 31, 40, 0.55);
+      margin-top: 6px;
+    }
+    .del-note-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #E5E8EB;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #EF4444;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span style="font-size:24px;">💛</span>
+      <strong style="font-size:20px;">${cls.name} 우리 반 칭찬게시판</strong>
+    </div>
+    <span style="font-size:13.5px; font-weight:700; color:#4E5968;">예쁜 모양 포스트잇에 글이나 그림으로 친구를 칭찬해요!</span>
+  </div>
+
+  <div class="wrap">
+    <div class="composer">
+      <div class="row-top">
+        <div class="shape-group" id="shapeBtns">
+          <button type="button" class="shape-btn active" data-shape="star">⭐ 별 모양</button>
+          <button type="button" class="shape-btn" data-shape="heart">❤️ 하트 모양</button>
+          <button type="button" class="shape-btn" data-shape="leaf">🍃 나뭇잎 모양</button>
+          <button type="button" class="shape-btn" data-shape="flower">🌸 꽃 모양</button>
+        </div>
+        <div class="mode-group">
+          <button type="button" id="modeTextBtn" class="mode-btn active">✏️ 글로 쓰기</button>
+          <button type="button" id="modeDrawBtn" class="mode-btn">🎨 그림 그리기</button>
+        </div>
+      </div>
+
+      <!-- 글쓰기 모드 -->
+      <div id="textBox" class="text-input-row">
+        <input id="noteText" type="text" placeholder="칭찬하고 싶은 친구 이름과 고운 말을 적어주세요!" />
+        <button id="postTextBtn" class="submit-btn">게시판에 붙이기</button>
+      </div>
+
+      <!-- 그림 그리기 모드 -->
+      <div id="drawBox" class="draw-box">
+        <div class="draw-toolbar">
+          <div class="color-dots" id="colorPalette">
+            <button type="button" class="c-dot active" data-color="#191F28" style="background:#191F28;" title="검정"></button>
+            <button type="button" class="c-dot" data-color="#E11D48" style="background:#E11D48;" title="빨강"></button>
+            <button type="button" class="c-dot" data-color="#2563EB" style="background:#2563EB;" title="파랑"></button>
+            <button type="button" class="c-dot" data-color="#059669" style="background:#059669;" title="초록"></button>
+            <button type="button" class="c-dot" data-color="#D97706" style="background:#D97706;" title="주황"></button>
+            <button type="button" class="c-dot" data-color="#7C3AED" style="background:#7C3AED;" title="보라"></button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="tool-btn active" data-size="5">보통 펜</button>
+            <button type="button" class="tool-btn" data-size="11">굵은 펜</button>
+            <button type="button" id="eraserBtn" class="tool-btn">지우개</button>
+            <button type="button" id="clearCanvasBtn" class="tool-btn" style="color:#EF4444;">전체 지우기</button>
+          </div>
+        </div>
+        <div class="canvas-stage">
+          <canvas id="drawCanvas" width="380" height="280"></canvas>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <p style="margin:0; font-size:13.5px; color:#4E5968; line-height:1.5;">
+              전자칠판 펜이나 손가락으로<br/>칭찬 그림이나 손글씨를 그려주세요!
+            </p>
+            <button id="postDrawBtn" class="submit-btn">그림 포스트잇 붙이기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="boardGrid" class="board-grid"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = ${JSON.stringify(firebaseConfig)};
+    const classId = ${JSON.stringify(cls.id)};
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const classRef = doc(db, "pbs_classes", classId);
+
+    let classData = null;
+    let currentShape = "star";
+    let currentMode = "text";
+
+    const SHAPE_SVGS = {
+      star: '<svg class="bg-svg" viewBox="0 0 200 200"><path d="M100 8 L127 66 L191 74 L144 118 L156 182 L100 151 L44 182 L56 118 L9 74 L73 66 Z" fill="#FEF08A" stroke="#FACC15" stroke-width="4" stroke-linejoin="round"/></svg>',
+      heart: '<svg class="bg-svg" viewBox="0 0 200 200"><path d="M100 180 C100 180 18 126 18 68 C18 38 42 18 68 18 C85 18 96 28 100 38 C104 28 115 18 132 18 C158 18 182 38 182 68 C182 126 100 180 100 180 Z" fill="#FECDD3" stroke="#FB7185" stroke-width="4" stroke-linejoin="round"/></svg>',
+      leaf: '<svg class="bg-svg" viewBox="0 0 200 200"><path d="M30 170 C20 90 70 25 175 25 C175 130 110 180 30 170 Z" fill="#BBF7D0" stroke="#4ADE80" stroke-width="4" stroke-linejoin="round"/><path d="M35 165 Q100 100 165 35" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round" opacity="0.45"/></svg>',
+      flower: '<svg class="bg-svg" viewBox="0 0 200 200"><path d="M100 14 C122 14 136 32 132 48 C148 40 172 48 178 68 C184 88 170 106 154 110 C168 122 168 148 150 160 C132 172 112 162 104 148 C96 162 76 172 58 160 C40 148 40 122 54 110 C38 106 24 88 30 68 C36 48 60 40 76 48 C72 32 86 14 100 14 Z" fill="#E9D5FF" stroke="#C084FC" stroke-width="4" stroke-linejoin="round"/></svg>'
+    };
+
+    function getToday() {
+      const now = new Date();
+      return new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    // 모양 선택
+    document.getElementById("shapeBtns").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-shape]");
+      if (!btn) return;
+      currentShape = btn.dataset.shape;
+      document.querySelectorAll("#shapeBtns .shape-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+
+    // 글쓰기 / 그림 그리기 모드 전환
+    document.getElementById("modeTextBtn").addEventListener("click", () => {
+      currentMode = "text";
+      document.getElementById("modeTextBtn").classList.add("active");
+      document.getElementById("modeDrawBtn").classList.remove("active");
+      document.getElementById("textBox").style.display = "flex";
+      document.getElementById("drawBox").classList.remove("active");
+    });
+
+    document.getElementById("modeDrawBtn").addEventListener("click", () => {
+      currentMode = "draw";
+      document.getElementById("modeDrawBtn").classList.add("active");
+      document.getElementById("modeTextBtn").classList.remove("active");
+      document.getElementById("textBox").style.display = "none";
+      document.getElementById("drawBox").classList.add("active");
+    });
+
+    // 캔버스 드로잉 설정
+    const canvas = document.getElementById("drawCanvas");
+    const ctx = canvas.getContext("2d");
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    let drawing = false;
+    let brushColor = "#191F28";
+    let brushSize = 5;
+    let isEraser = false;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function startDraw(e) {
+      drawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.globalCompositeOperation = isEraser ? "destination-out" : "source-over";
+      ctx.strokeStyle = brushColor;
+      ctx.lineWidth = isEraser ? 22 : brushSize;
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function endDraw() {
+      drawing = false;
+    }
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    canvas.addEventListener("touchend", endDraw);
+
+    document.getElementById("colorPalette").addEventListener("click", (e) => {
+      const dot = e.target.closest(".c-dot");
+      if (!dot) return;
+      isEraser = false;
+      document.getElementById("eraserBtn").classList.remove("active");
+      brushColor = dot.dataset.color;
+      document.querySelectorAll(".c-dot").forEach((d) => d.classList.remove("active"));
+      dot.classList.add("active");
+    });
+
+    document.querySelectorAll(".tool-btn[data-size]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        isEraser = false;
+        document.getElementById("eraserBtn").classList.remove("active");
+        brushSize = Number(btn.dataset.size);
+        document.querySelectorAll(".tool-btn[data-size]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    document.getElementById("eraserBtn").addEventListener("click", () => {
+      isEraser = !isEraser;
+      document.getElementById("eraserBtn").classList.toggle("active", isEraser);
+    });
+
+    document.getElementById("clearCanvasBtn").addEventListener("click", () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+
+    // 포스트잇 렌더링
+    function renderBoard() {
+      const grid = document.getElementById("boardGrid");
+      grid.innerHTML = "";
+      const notes = classData?.praiseNotes || [];
+
       if (notes.length === 0) {
         const empty = document.createElement("div");
-        empty.style.cssText = "grid-column:1/-1; text-align:center; padding:48px 16px; color:var(--text-muted); font-size:15px; font-weight:700;";
-        empty.textContent = "아직 등록된 칭찬 메모가 없어요. 첫 번째 칭찬을 남겨보세요!";
+        empty.style.cssText = "grid-column:1/-1; text-align:center; padding:60px 20px; color:#64748B; font-size:16px; font-weight:700;";
+        empty.textContent = "아직 붙어 있는 칭찬 포스트잇이 없어요. 첫 번째 칭찬을 붙여보세요!";
         grid.appendChild(empty);
         return;
       }
 
       notes.forEach((note, idx) => {
+        const shapeKey = note.shapeKey && SHAPE_SVGS[note.shapeKey] ? note.shapeKey : "star";
         const card = document.createElement("div");
-        card.className = `praise-card shape-${note.shapeKey || "star"}`;
+        card.className = "sticky-shape-card";
+        card.innerHTML = SHAPE_SVGS[shapeKey];
 
         const delBtn = document.createElement("button");
-        delBtn.className = "praise-del-btn";
-        delBtn.textContent = "삭제";
+        delBtn.className = "del-note-btn";
+        delBtn.textContent = "✕ 삭제";
         delBtn.onclick = async () => {
-          if (!confirm("이 칭찬 메모를 삭제할까요?")) return;
-          cls.praiseNotes.splice(idx, 1);
-          await saveClassDoc(activeClassId);
+          if (!confirm("이 칭찬 포스트잇을 뗄까요?")) return;
+          classData.praiseNotes.splice(idx, 1);
+          await setDoc(classRef, classData);
         };
 
-        const topWrap = document.createElement("div");
-        const iconEl = document.createElement("div");
-        iconEl.style.cssText = "font-size:32px; margin-bottom:10px;";
-        iconEl.textContent = note.shape || "⭐";
+        const inner = document.createElement("div");
+        inner.className = "sticky-inner";
 
-        const textEl = document.createElement("div");
-        textEl.style.cssText = "font-size:16px; font-weight:700; line-height:1.5; word-break:keep-all;";
-        textEl.textContent = note.text;
-
-        topWrap.appendChild(iconEl);
-        topWrap.appendChild(textEl);
+        if (note.drawingUrl) {
+          const img = document.createElement("img");
+          img.className = "sticky-drawing";
+          img.src = note.drawingUrl;
+          inner.appendChild(img);
+        } else {
+          const txt = document.createElement("div");
+          txt.className = "sticky-text";
+          txt.textContent = note.text || "";
+          inner.appendChild(txt);
+        }
 
         const dateEl = document.createElement("div");
-        dateEl.style.cssText = "font-size:12px; color:var(--text-muted); margin-top:14px; font-weight:600;";
+        dateEl.className = "sticky-date";
         dateEl.textContent = note.date || "";
+        inner.appendChild(dateEl);
 
         card.appendChild(delBtn);
-        card.appendChild(topWrap);
-        card.appendChild(dateEl);
+        card.appendChild(inner);
         grid.appendChild(card);
       });
     }
 
-    document.getElementById("openPraiseBoardBtn").addEventListener("click", () => {
-      renderPraiseBoard();
-      document.getElementById("praiseOverlay").classList.add("open");
-    });
-
-    document.getElementById("closePraiseBoardBtn").addEventListener("click", () => {
-      document.getElementById("praiseOverlay").classList.remove("open");
-    });
-
-    document.getElementById("shapePicker").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-shape]");
-      if (!btn) return;
-      document.querySelectorAll("#shapePicker .shape-opt").forEach((b) => b.classList.remove("selected"));
-      btn.classList.add("selected");
-      selectedPraiseShape = { key: btn.dataset.shape, icon: btn.dataset.icon };
-    });
-
-    document.getElementById("addPraiseNoteBtn").addEventListener("click", async () => {
-      const input = document.getElementById("praiseInput");
+    // 글 등록
+    document.getElementById("postTextBtn").addEventListener("click", async () => {
+      const input = document.getElementById("noteText");
       const text = input.value.trim();
-      if (!text) return;
-      const cls = accessibleClasses[activeClassId];
-      if (!cls) return;
-      cls.praiseNotes = cls.praiseNotes || [];
-      cls.praiseNotes.unshift({
-        shapeKey: selectedPraiseShape.key,
-        shape: selectedPraiseShape.icon,
+      if (!text || !classData) return;
+      classData.praiseNotes = classData.praiseNotes || [];
+      classData.praiseNotes.unshift({
+        shapeKey: currentShape,
         text,
-        date: getTodayStr()
+        date: getToday()
       });
       input.value = "";
-      playTone("stamp");
-      await saveClassDoc(activeClassId);
+      await setDoc(classRef, classData);
+    });
+
+    // 그림 등록
+    document.getElementById("postDrawBtn").addEventListener("click", async () => {
+      if (!classData) return;
+      const drawingUrl = canvas.toDataURL("image/png");
+      classData.praiseNotes = classData.praiseNotes || [];
+      classData.praiseNotes.unshift({
+        shapeKey: currentShape,
+        drawingUrl,
+        date: getToday()
+      });
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      await setDoc(classRef, classData);
+    });
+
+    onSnapshot(classRef, (snap) => {
+      if (snap.exists()) {
+        classData = snap.data();
+        renderBoard();
+      }
+    });
+  <\/script>
+</body>
+</html>`;
+
+      popup.document.open();
+      popup.document.write(popupHtml);
+      popup.document.close();
     });
 
     // ================= 관리자 대시보드 렌더링 (#admin) =================
@@ -1793,7 +2188,7 @@
 
     document.getElementById("adminAddSchoolRuleBtn").addEventListener("click", () => {
       schoolConfig.schoolRules = schoolConfig.schoolRules || [];
-      schoolConfig.schoolRules.push({ text: "", icon: "posture" });
+      schoolConfig.schoolRules.push({ text: "", icon: "posture", imgUrl: "" });
       renderAdmin();
     });
 
@@ -1829,7 +2224,7 @@
         dept,
         name,
         teacherEmails: emails,
-        classRules: [{ text: "선생님 말씀에 귀 기울여요.", icon: "hand" }],
+        classRules: [{ text: "선생님 말씀에 귀 기울여요.", icon: "hand", imgUrl: "" }],
         students: [],
         praiseNotes: []
       });

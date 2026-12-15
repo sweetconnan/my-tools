@@ -235,6 +235,20 @@
         .wp-duty-option:hover { border-color: var(--duty-line); background: var(--duty-soft); }
         .wp-duty-option.selected { border-color: var(--duty-ink); background: var(--duty-soft); color: var(--duty-ink); }
         .wp-card.wp-duty-day { opacity: .55; }
+        .wp-cancel-mode {
+            padding: 8px 0; border-radius: 10px; border: 1.5px solid var(--wp-line); background: #fff;
+            font-size: 12.5px; font-weight: 700; color: #475569; transition: all .12s ease;
+        }
+        .wp-cancel-mode:hover { border-color: #fcd34d; background: #fffbeb; }
+        .wp-cancel-mode.selected { border-color: #d97706; background: #fef3c7; color: #92400e; }
+        .wp-cancel-mode[data-cancel-mode="none"].selected { border-color: #64748b; background: #f1f5f9; color: #334155; }
+        .wp-period-pick {
+            display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px;
+            border: 1px solid var(--wp-line); background: #fff; cursor: pointer; font-size: 12.5px; color: #334155;
+        }
+        .wp-period-pick:has(input:checked) { border-color: #f59e0b; background: #fffbeb; }
+        .wp-period-pick .per { font-weight: 800; min-width: 38px; }
+        .wp-period-pick .topic { color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
         /* 첫 사용 안내 */
         .wp-onboard {
@@ -747,7 +761,7 @@
          모달: 개인 근무상황 (출장·연가·병가 등)
     ====================================================================== -->
     <div id="dutyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden max-h-[92vh] flex flex-col">
             <div class="px-6 pt-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3">
                 <div>
                     <span id="dutyModalDate" class="inline-block px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold"></span>
@@ -757,7 +771,7 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="px-6 py-5 space-y-4">
+            <div class="px-6 py-5 space-y-4 overflow-y-auto">
                 <div>
                     <div class="text-xs font-bold text-slate-700 mb-2">종류</div>
                     <div id="dutyTypeGrid" class="grid grid-cols-4 gap-2"></div>
@@ -766,13 +780,18 @@
                     <label for="inputDutyMemo" class="text-xs font-bold text-slate-700">메모 <span class="font-medium text-slate-400">(장소·시간 등, 선택)</span></label>
                     <input type="text" id="inputDutyMemo" maxlength="40" placeholder="예: 교육청 회의, 14:00~" class="mt-1.5 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                 </div>
-                <label id="dutyCancelLessonsWrap" class="hidden items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
-                    <input type="checkbox" id="chkDutyCancelLessons" class="mt-0.5 w-4 h-4 accent-amber-600">
-                    <span class="text-xs text-amber-900 leading-relaxed">
-                        <b>이 날 수업 <span id="dutyLessonCount">0</span>개를 휴강·행사로 표시</b><br>
-                        <span class="text-amber-800/80">수업 내용은 지워지지 않아요. 진도를 미루려면 각 수업 칸에서 [다음 수업으로 밀기]를 눌러주세요.</span>
-                    </span>
-                </label>
+                <div id="dutyCancelLessonsWrap" class="hidden">
+                    <div class="text-xs font-bold text-slate-700 mb-2">이 날 수업 <span id="dutyLessonCount">0</span>개</div>
+                    <div class="grid grid-cols-3 gap-2" id="dutyCancelModeGrid">
+                        <button type="button" data-cancel-mode="none" class="wp-cancel-mode">휴강 없음</button>
+                        <button type="button" data-cancel-mode="all" class="wp-cancel-mode">전체 휴강</button>
+                        <button type="button" data-cancel-mode="partial" class="wp-cancel-mode">부분 휴강</button>
+                    </div>
+                    <div id="dutyPeriodPicker" class="hidden mt-2 space-y-1.5"></div>
+                    <p id="dutyCancelHint" class="hidden mt-2 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 leading-relaxed">
+                        휴강하는 수업의 학습 주제는 같은 학반·과목의 다음 수업으로 넘어가고, 이후 진도도 한 칸씩 뒤로 밀려요.
+                    </p>
+                </div>
             </div>
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
                 <button type="button" id="btnClearDuty" class="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-bold flex items-center gap-1.5">
@@ -1420,6 +1439,31 @@
 
         let dutyEditingDay = null;
         let dutySelectedType = '';
+        let dutyCancelMode = 'none';
+
+        function setDutyCancelMode(mode) {
+            dutyCancelMode = mode;
+            document.querySelectorAll('#dutyCancelModeGrid [data-cancel-mode]').forEach(b => {
+                b.classList.toggle('selected', b.dataset.cancelMode === mode);
+            });
+            document.getElementById('dutyPeriodPicker').classList.toggle('hidden', mode !== 'partial');
+            document.getElementById('dutyCancelHint').classList.toggle('hidden', mode === 'none');
+        }
+
+        function renderDutyPeriodPicker(weekKey, d) {
+            const slots = weeksData[weekKey]?.slots || {};
+            const keys = getDayLessonKeys(weekKey, d).sort((a, b) => Number(a.split('-')[1]) - Number(b.split('-')[1]));
+            document.getElementById('dutyPeriodPicker').innerHTML = keys.map(k => {
+                const sl = slots[k];
+                const per = Number(k.split('-')[1]) + 1;
+                return `<label class="wp-period-pick">
+                    <input type="checkbox" data-period-key="${k}" class="w-4 h-4 accent-amber-600">
+                    <span class="per">${per}교시</span>
+                    <span class="font-semibold shrink-0">${escapeHtml([sl.className, sl.subject].filter(Boolean).join(' '))}</span>
+                    <span class="topic">${escapeHtml(sl.topic || '')}</span>
+                </label>`;
+            }).join('');
+        }
 
         function renderDutyTypeGrid() {
             const grid = document.getElementById('dutyTypeGrid');
@@ -1457,9 +1501,9 @@
             const lessonCount = getDayLessonKeys(weekKey, d).length;
             const wrap = document.getElementById('dutyCancelLessonsWrap');
             document.getElementById('dutyLessonCount').textContent = lessonCount;
-            document.getElementById('chkDutyCancelLessons').checked = false;
             wrap.classList.toggle('hidden', lessonCount === 0);
-            wrap.classList.toggle('flex', lessonCount > 0);
+            renderDutyPeriodPicker(weekKey, d);
+            setDutyCancelMode('none');
 
             renderDutyTypeGrid();
             const modal = document.getElementById('dutyModal');
@@ -1496,23 +1540,50 @@
                 delete dutyStatus[d];
             } else {
                 dutyStatus[d] = { type: dutySelectedType, memo };
-                if (document.getElementById('chkDutyCancelLessons').checked) {
-                    getDayLessonKeys(weekKey, d).forEach(k => { weekObj.slots[k].status = 'canceled'; });
-                }
             }
             weekObj.dutyStatus = dutyStatus;
             if (Object.keys(dutyStatus).length === 0) delete weekObj.dutyStatus;
+            let cancelKeys = [];
+            if (!clear && dutyCancelMode === 'all') {
+                cancelKeys = getDayLessonKeys(weekKey, d);
+            } else if (!clear && dutyCancelMode === 'partial') {
+                cancelKeys = [...document.querySelectorAll('#dutyPeriodPicker input[data-period-key]:checked')].map(i => i.dataset.periodKey);
+                if (cancelKeys.length === 0) {
+                    showToast('휴강할 교시를 골라주세요.', 'info');
+                    return;
+                }
+            }
+            const cancelLessons = cancelKeys.length > 0;
 
             closeDutyModal();
-            await saveWeekToFirestore(weekKey, weekObj);
+            weeksData[weekKey] = weekObj;
+            const toSave = new Set([weekKey]);
+            let shiftedCount = 0;
+            if (cancelLessons) {
+                // 1교시부터 차례로 처리해야 같은 날 같은 학반 수업이 두 번 있어도 순서대로 밀림
+                const keys = cancelKeys.sort((a, b) => Number(a.split('-')[1]) - Number(b.split('-')[1]));
+                for (const k of keys) {
+                    const { modified, shifted } = cancelAndShiftLessonInMemory(currentMonday, d, Number(k.split('-')[1]));
+                    modified.forEach(w => toSave.add(w));
+                    if (shifted) shiftedCount++;
+                }
+            }
+            for (const wKey of toSave) {
+                await saveWeekToFirestore(wKey, weeksData[wKey]);
+            }
             renderTimetable();
-            showToast(clear ? '근무상황을 지웠습니다.' : '근무상황을 저장했습니다.');
+            if (clear) showToast('근무상황을 지웠습니다.');
+            else if (cancelLessons) showToast(`근무상황을 저장하고 수업 ${cancelKeys.length}개를 휴강 처리했습니다.` + (shiftedCount ? ` (진도 ${shiftedCount}개를 다음 수업으로 밀었어요)` : ''));
+            else showToast('근무상황을 저장했습니다.');
         }
 
         document.querySelectorAll('.wp-duty-cell').forEach(cell => {
             cell.addEventListener('click', () => openDutyModal(Number(cell.dataset.day)));
         });
         document.getElementById('btnCloseDutyModal').addEventListener('click', closeDutyModal);
+        document.querySelectorAll('#dutyCancelModeGrid [data-cancel-mode]').forEach(b => {
+            b.addEventListener('click', () => setDutyCancelMode(b.dataset.cancelMode));
+        });
         document.getElementById('btnCancelDuty').addEventListener('click', closeDutyModal);
         document.getElementById('btnSaveDuty').addEventListener('click', () => saveDuty(false));
         document.getElementById('btnClearDuty').addEventListener('click', () => saveDuty(true));
@@ -1690,6 +1761,8 @@
             weekObj._initialized = true;
             if (!weekObj.slots) weekObj.slots = {};
 
+            const prevStatus = weeksData[weekKey]?.slots?.[slotKey]?.status || 'planned';
+            const becameCanceled = status === 'canceled' && prevStatus !== 'canceled' && topic && className && subject;
             weekObj.slots[slotKey] = { className, subject, topic, absentees, status };
 
             closeLessonModal();
@@ -1697,6 +1770,18 @@
             renderTimetable();
             updateClassFilterDropdown();
             updateSuggestions();
+
+            if (becameCanceled) {
+                const ok = await showConfirm('진도도 뒤로 밀까요?',
+                    `휴강·행사로 바꾼 수업의 학습 주제 「${topic}」를 다음 [${className} ${subject}] 수업으로 넘기고, 이후 진도를 한 칸씩 뒤로 밀까요?\n\n[취소]를 누르면 휴강 표시만 하고 진도는 그대로 둡니다.`);
+                if (ok) {
+                    const { modified, shifted } = cancelAndShiftLessonInMemory(currentMonday, d, p);
+                    for (const wKey of modified) await saveWeekToFirestore(wKey, weeksData[wKey]);
+                    renderTimetable();
+                    showToast(shifted ? `[${className} ${subject}] 진도를 다음 수업으로 한 칸씩 밀었습니다.` : '이후에 편성된 같은 학반·과목 수업이 없어 휴강 표시만 했습니다.', shifted ? 'success' : 'info');
+                    return;
+                }
+            }
             showToast('수업 내용이 저장되었습니다.');
         });
 
@@ -1777,6 +1862,48 @@
             }
 
             return { chain, workingWeeks };
+        }
+
+        /**
+         * 한 수업 칸을 휴강·행사로 바꾸고, 그 칸의 학습 주제부터 같은 학반·과목의 이후 수업으로 한 칸씩 밀기.
+         * weeksData(메모리)를 바로 고치고, 바뀐 주차 키 목록을 돌려줌 (저장은 부른 쪽에서).
+         */
+        function cancelAndShiftLessonInMemory(startMonday, d, p) {
+            const weekKey = formatDateISO(startMonday);
+            const slotKey = `${d}-${p}`;
+            const slot = weeksData[weekKey]?.slots?.[slotKey];
+            const modified = new Set();
+            if (!slot) return { modified, shifted: false };
+
+            if (!slot.className || !slot.subject || !slot.topic) {
+                slot.status = 'canceled';
+                modified.add(weekKey);
+                return { modified, shifted: false };
+            }
+
+            const { chain, workingWeeks } = collectMatchingLessonChain(startMonday, d, p, slot.className, slot.subject, 16);
+            if (chain.length <= 1) {
+                // 밀어 넣을 다음 수업이 없으면 주제는 그대로 두고 휴강만 표시
+                slot.status = 'canceled';
+                modified.add(weekKey);
+                return { modified, shifted: false };
+            }
+
+            const topics = chain.map(item => workingWeeks[item.weekKey].slots[item.slotKey].topic || '');
+            for (let i = chain.length - 1; i >= 1; i--) {
+                const item = chain[i];
+                const slotObj = workingWeeks[item.weekKey].slots[item.slotKey];
+                slotObj.topic = topics[i - 1];
+                if (slotObj.topic && slotObj.status === 'canceled') slotObj.status = 'planned';
+                modified.add(item.weekKey);
+            }
+            const first = workingWeeks[chain[0].weekKey].slots[chain[0].slotKey];
+            first.topic = '';
+            first.status = 'canceled';
+            modified.add(chain[0].weekKey);
+
+            for (const wKey of modified) weeksData[wKey] = workingWeeks[wKey];
+            return { modified, shifted: true };
         }
 
         // [진도 밀기 (Push Forward)]

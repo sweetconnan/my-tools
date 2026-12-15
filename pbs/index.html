@@ -229,12 +229,6 @@
       overflow: hidden;
     }
 
-    .rule-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
     .rule-text {
       font-size: 14.5px;
       font-weight: 700;
@@ -244,7 +238,7 @@
 
     /* 학생 강화도장 리스트 */
     .students-wrap {
-      padding: 10px 14px 28px;
+      padding: 10px 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -405,7 +399,6 @@
       color: #94A3B8;
     }
 
-    /* 찍힌 참 잘했어요 원형 도장 */
     .slot.stamped {
       border: 2px solid var(--stamp-red);
       background: #FFF1F2;
@@ -435,7 +428,6 @@
       letter-spacing: -0.04em;
     }
 
-    /* 새로 찍히는 도장 1개에만 적용되는 모션 */
     .stamp-pop-new .stamp-ink {
       animation: stampImpact 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
@@ -455,7 +447,6 @@
       }
     }
 
-    /* 현장 토큰 교환 완료 구간 메달 배지 */
     .slot.exchanged {
       border: 2px solid var(--gold);
       background: linear-gradient(135deg, #FEF9C3, #FDE68A);
@@ -476,7 +467,6 @@
       color: #92400E;
     }
 
-    /* 참 잘했어요 메인 버튼 */
     .praise-btn {
       width: 100%;
       padding: 13px;
@@ -509,7 +499,7 @@
 
     /* 하단 칭찬게시판 오픈 버튼 */
     .bottom-board-bar {
-      padding: 0 14px 24px;
+      padding: 4px 14px 24px;
     }
 
     .open-board-btn {
@@ -527,6 +517,108 @@
       justify-content: center;
       gap: 8px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    /* ================= 학급 칭찬게시판 전체 오버레이 ================= */
+    .praise-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+    }
+
+    .praise-overlay.open {
+      display: flex;
+    }
+
+    .praise-topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .praise-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px 36px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .praise-composer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .shape-picker {
+      display: flex;
+      gap: 6px;
+    }
+
+    .shape-opt {
+      border: 1.5px solid var(--border);
+      background: var(--surface-sub);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .shape-opt.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .praise-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .praise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 140px;
+    }
+
+    .praise-card.shape-star { background: #FFFBEB; border-color: #FDE68A; }
+    .praise-card.shape-heart { background: #FFF1F2; border-color: #FECDD3; }
+    .praise-card.shape-leaf { background: #ECFDF5; border-color: #A7F3D0; }
+    .praise-card.shape-thumb { background: #EFF6FF; border-color: #BFDBFE; }
+
+    .praise-del-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      border: none;
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--text-sub);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     /* ================= 관리자 전용 일반 웹페이지 ================= */
@@ -646,6 +738,7 @@
       border-radius: var(--radius-sm);
       font-size: 14px;
       font-family: inherit;
+      user-select: text;
     }
 
     .pin-dots {
@@ -795,7 +888,6 @@
         </div>
 
         <div class="admin-grid-2">
-          <!-- 학교 공통 규칙 및 PIN 설정 -->
           <div class="panel-box">
             <h3 class="panel-title">
               <span>🏫 학교 공통 규칙 및 교사 PIN</span>
@@ -811,7 +903,6 @@
             </div>
           </div>
 
-          <!-- 학급 생성 및 담임교사 배정 -->
           <div class="panel-box">
             <h3 class="panel-title">👩‍🏫 학급 추가 및 담임교사 계정 배정</h3>
             <div style="display: grid; grid-template-columns: 110px 1fr; gap: 8px; margin-bottom: 8px;">
@@ -830,7 +921,6 @@
           </div>
         </div>
 
-        <!-- 학급 및 담임교사 배정 현황 -->
         <div class="panel-box">
           <h3 class="panel-title">📋 학급별 담임교사 권한 관리</h3>
           <div style="overflow-x: auto;">
@@ -849,7 +939,6 @@
           </div>
         </div>
 
-        <!-- 현장 토큰 교환 및 전교생 현황 -->
         <div class="panel-box">
           <h3 class="panel-title">
             <span>🎁 현장 실물 토큰 교환 및 전교생 현황 (5도장 = 1토큰)</span>
@@ -872,6 +961,30 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- 학급 칭찬게시판 전체 오버레이 (팝업 차단 없는 안정적 방식) -->
+  <div id="praiseOverlay" class="praise-overlay">
+    <div class="praise-topbar">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 22px;">💛</span>
+        <strong id="praiseBoardTitle" style="font-size: 18px;">우리 반 칭찬게시판</strong>
+      </div>
+      <button id="closePraiseBoardBtn" class="primary-pill-btn" style="background: var(--text-main);">✕ 도장판으로 돌아가기</button>
+    </div>
+    <div class="praise-content">
+      <div class="praise-composer">
+        <div id="shapePicker" class="shape-picker">
+          <button type="button" class="shape-opt selected" data-shape="star" data-icon="⭐">⭐</button>
+          <button type="button" class="shape-opt" data-shape="heart" data-icon="❤️">❤️</button>
+          <button type="button" class="shape-opt" data-shape="leaf" data-icon="🍃">🍃</button>
+          <button type="button" class="shape-opt" data-shape="thumb" data-icon="👍">👍</button>
+        </div>
+        <input id="praiseInput" type="text" placeholder="친구에게 전할 칭찬 내용을 적어주세요!" style="flex: 1; min-width: 200px;" />
+        <button id="addPraiseNoteBtn" class="primary-pill-btn" style="padding: 11px 18px;">게시판에 붙이기</button>
+      </div>
+      <div id="praiseNotesGrid" class="praise-grid"></div>
     </div>
   </div>
 
@@ -972,18 +1085,16 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-    // ⚠️ 1. 선생님의 Firebase 프로젝트(sweetsummer-tools) 실제 설정값으로 교체하세요.
     const firebaseConfig = {
-  apiKey: "AIzaSyB0gRhb5b7N4pq3e-sU2NM6LcxCFZDzBAc",
-  authDomain: "sweetsummer-tools.firebaseapp.com",
-  projectId: "sweetsummer-tools",
-  storageBucket: "sweetsummer-tools.firebasestorage.app",
-  messagingSenderId: "655145221667",
-  appId: "1:655145221667:web:109a0ff86fb7911a9a3b96",
-  measurementId: "G-HYYMG0RC5C"
-};
+      apiKey: "AIzaSyB0gRhb5b7N4pq3e-sU2NM6LcxCFZDzBAc",
+      authDomain: "sweetsummer-tools.firebaseapp.com",
+      projectId: "sweetsummer-tools",
+      storageBucket: "sweetsummer-tools.firebasestorage.app",
+      messagingSenderId: "655145221667",
+      appId: "1:655145221667:web:109a0ff86fb7911a9a3b96",
+      measurementId: "G-HYYMG0RC5C"
+    };
 
-    // ⚠️ 2. 관리자 대시보드(#admin) 접근을 허용할 관리자 구글 이메일 목록
     const ADMIN_EMAILS = [
       "seajeongch@gmail.com"
     ];
@@ -995,7 +1106,6 @@
 
     const isAdminRoute = window.location.hash === "#admin";
 
-    // 기본 SVG 일러스트 아이콘
     const ICONS = {
       posture: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2"><circle cx="12" cy="5" r="3"/><path d="M9 11h6l1 6H8l1-6z"/><path d="M7 21h10"/></svg>`,
       kindword: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E11D48" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.7 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.7 7.7l1.1 1.1L12 21.2l7.7-7.7 1.1-1.1a5.5 5.5 0 0 0 0-7.7z"/></svg>`,
@@ -1012,6 +1122,7 @@
     let justStampedTarget = null;
     let pinBuffer = "";
     let pendingPinCallback = null;
+    let selectedPraiseShape = { key: "star", icon: "⭐" };
 
     let schoolConfig = {
       teacherPin: "0000",
@@ -1164,8 +1275,14 @@
           if (activeClassId) localStorage.setItem("pbs_locked_class_id", activeClassId);
         }
 
-        if (isAdminRoute) renderAdmin();
-        else renderClassroom();
+        if (isAdminRoute) {
+          renderAdmin();
+        } else {
+          renderClassroom();
+          if (document.getElementById("praiseOverlay").classList.contains("open")) {
+            renderPraiseBoard();
+          }
+        }
       });
       unsubClasses.push(unsubAll);
     }
@@ -1296,7 +1413,6 @@
       justStampedTarget = null;
     }
 
-    // 학생 카드 이벤트 처리
     document.getElementById("studentsList").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-act]");
       if (!btn) return;
@@ -1346,7 +1462,6 @@
       });
     });
 
-    // 규칙 탭 및 접기/펼치기
     document.getElementById("tabSchoolBtn").addEventListener("click", () => {
       activeRuleTab = "school";
       document.getElementById("tabSchoolBtn").classList.add("active");
@@ -1366,7 +1481,6 @@
       renderClassroom();
     });
 
-    // 과정·반 변경 모달 (인증 필수)
     document.getElementById("changeClassBtn").addEventListener("click", () => {
       requirePin(() => {
         renderDeptClassButtons();
@@ -1404,7 +1518,7 @@
       renderClassroom();
     });
 
-    // 규칙 편집 모달 (추가·삭제 지원)
+    // 규칙 편집 모달
     let draftClassRules = [];
     let draftSchoolRules = [];
 
@@ -1521,66 +1635,93 @@
       renderModalStudents();
     });
 
-    // 학급별 칭찬게시판 새 창 팝업 열기
-    document.getElementById("openPraiseBoardBtn").addEventListener("click", () => {
+    // ================= 칭찬게시판 전체 오버레이 렌더링 & 동작 =================
+    function renderPraiseBoard() {
       const cls = accessibleClasses[activeClassId];
       if (!cls) return;
-      const popup = window.open("", `praise_${cls.id}`, "width=920,height=720");
-      if (!popup) {
-        alert("브라우저 팝업 차단을 해제해 주시면 칭찬게시판 새 창이 열립니다.");
+      document.getElementById("praiseBoardTitle").textContent = `${cls.name} 우리 반 칭찬게시판`;
+      const grid = document.getElementById("praiseNotesGrid");
+      grid.innerHTML = "";
+
+      const notes = cls.praiseNotes || [];
+      if (notes.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "grid-column:1/-1; text-align:center; padding:48px 16px; color:var(--text-muted); font-size:15px; font-weight:700;";
+        empty.textContent = "아직 등록된 칭찬 메모가 없어요. 첫 번째 칭찬을 남겨보세요!";
+        grid.appendChild(empty);
         return;
       }
-      popup.document.write(`
-        <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${cls.name} 칭찬게시판</title>
-        <style>
-          body{margin:0;font-family:Pretendard,sans-serif;background:#F4F6F9;color:#191F28;}
-          .bar{background:#fff;padding:14px 20px;border-bottom:1px solid #E5E8EB;display:flex;justify-content:space-between;align-items:center;}
-          .wrap{max-width:860px;margin:20px auto;padding:0 16px;}
-          .composer{background:#fff;padding:16px;border-radius:16px;border:1px solid #E5E8EB;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
-          select,input{padding:10px;border:1px solid #E5E8EB;border-radius:10px;font-size:14px;}
-          button{background:#3182F6;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;}
-          .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
-          .note{background:#fff;border:1px solid #E5E8EB;border-radius:18px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,0.04);}
-          .shape{font-size:28px;margin-bottom:6px;}
-        </style></head><body>
-        <div class="bar"><strong>💛 ${cls.name} 우리 반 칭찬게시판</strong><span>서로의 좋은 행동을 칭찬해요</span></div>
-        <div class="wrap">
-          <div class="composer">
-            <select id="shape"><option value="⭐">⭐ 별 메모</option><option value="❤️">❤️ 하트 메모</option><option value="🍃">🍃 나뭇잎 메모</option><option value="👍">👍 엄지척 메모</option></select>
-            <input id="msg" type="text" placeholder="칭찬할 친구 이름과 내용을 적어주세요" style="flex:1;min-width:220px;" />
-            <button id="addBtn">게시판에 붙이기</button>
-          </div>
-          <div id="notes" class="notes"></div>
-        </div>
-        <script>
-          const notes = ${JSON.stringify(cls.praiseNotes || [])};
-          function draw(){
-            document.getElementById('notes').innerHTML = notes.map((n,i)=>\`
-              <div class="note"><div class="shape">\${n.shape}</div><div style="font-weight:700;line-height:1.45;">\${n.text}</div><div style="font-size:11px;color:#8B95A1;margin-top:8px;">\${n.date}</div></div>
-            \`).join('');
-          }
-          document.getElementById('addBtn').onclick = () => {
-            const text = document.getElementById('msg').value.trim();
-            if(!text) return;
-            const item = { shape: document.getElementById('shape').value, text, date: new Date().toLocaleDateString() };
-            notes.unshift(item);
-            document.getElementById('msg').value = '';
-            draw();
-            if(window.opener && window.opener.__syncPraiseNote) window.opener.__syncPraiseNote('${cls.id}', item);
-          };
-          draw();
-        <\/script></body></html>
-      `);
-      popup.document.close();
+
+      notes.forEach((note, idx) => {
+        const card = document.createElement("div");
+        card.className = `praise-card shape-${note.shapeKey || "star"}`;
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "praise-del-btn";
+        delBtn.textContent = "삭제";
+        delBtn.onclick = async () => {
+          if (!confirm("이 칭찬 메모를 삭제할까요?")) return;
+          cls.praiseNotes.splice(idx, 1);
+          await saveClassDoc(activeClassId);
+        };
+
+        const topWrap = document.createElement("div");
+        const iconEl = document.createElement("div");
+        iconEl.style.cssText = "font-size:32px; margin-bottom:10px;";
+        iconEl.textContent = note.shape || "⭐";
+
+        const textEl = document.createElement("div");
+        textEl.style.cssText = "font-size:16px; font-weight:700; line-height:1.5; word-break:keep-all;";
+        textEl.textContent = note.text;
+
+        topWrap.appendChild(iconEl);
+        topWrap.appendChild(textEl);
+
+        const dateEl = document.createElement("div");
+        dateEl.style.cssText = "font-size:12px; color:var(--text-muted); margin-top:14px; font-weight:600;";
+        dateEl.textContent = note.date || "";
+
+        card.appendChild(delBtn);
+        card.appendChild(topWrap);
+        card.appendChild(dateEl);
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("openPraiseBoardBtn").addEventListener("click", () => {
+      renderPraiseBoard();
+      document.getElementById("praiseOverlay").classList.add("open");
     });
 
-    window.__syncPraiseNote = async (classId, item) => {
-      const cls = accessibleClasses[classId];
+    document.getElementById("closePraiseBoardBtn").addEventListener("click", () => {
+      document.getElementById("praiseOverlay").classList.remove("open");
+    });
+
+    document.getElementById("shapePicker").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-shape]");
+      if (!btn) return;
+      document.querySelectorAll("#shapePicker .shape-opt").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedPraiseShape = { key: btn.dataset.shape, icon: btn.dataset.icon };
+    });
+
+    document.getElementById("addPraiseNoteBtn").addEventListener("click", async () => {
+      const input = document.getElementById("praiseInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const cls = accessibleClasses[activeClassId];
       if (!cls) return;
       cls.praiseNotes = cls.praiseNotes || [];
-      cls.praiseNotes.unshift(item);
-      await saveClassDoc(classId);
-    };
+      cls.praiseNotes.unshift({
+        shapeKey: selectedPraiseShape.key,
+        shape: selectedPraiseShape.icon,
+        text,
+        date: getTodayStr()
+      });
+      input.value = "";
+      playTone("stamp");
+      await saveClassDoc(activeClassId);
+    });
 
     // ================= 관리자 대시보드 렌더링 (#admin) =================
     function renderAdmin() {

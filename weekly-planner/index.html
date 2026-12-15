@@ -9,6 +9,7 @@
     <!-- Google Fonts: Noto Sans KR & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -18,7 +19,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+                        sans: ['"Pretendard Variable"', 'Pretendard', '"Noto Sans KR"', 'Inter', 'sans-serif'],
                     },
                     colors: {
                         primary: {
@@ -101,6 +102,140 @@
                 min-height: 75px !important;
             }
         }
+        /* ===== 디자인 다듬기 ===== */
+        :root {
+            --wp-bg: #f3f5f9;
+            --wp-line: #e4e7ee;
+            --wp-ink: #1f2937;
+            --wp-sub: #6b7280;
+            --wp-brand: #4f46e5;
+        }
+        body {
+            background: var(--wp-bg);
+            color: var(--wp-ink);
+            font-feature-settings: "tnum";
+            letter-spacing: -0.01em;
+        }
+        .wp-header {
+            background: rgba(255,255,255,0.82);
+            -webkit-backdrop-filter: saturate(180%) blur(14px);
+            backdrop-filter: saturate(180%) blur(14px);
+            border-bottom: 1px solid var(--wp-line);
+        }
+        .wp-logo {
+            background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+            box-shadow: 0 6px 16px -6px rgba(79,70,229,0.55);
+        }
+        .wp-board {
+            background: #fff;
+            border: 1px solid var(--wp-line);
+            border-radius: 20px;
+            box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 12px 32px -18px rgba(16,24,40,0.18);
+        }
+        .wp-board thead th { background: #fafbfd; border-color: var(--wp-line) !important; }
+        .wp-board tbody td { border-color: #eef0f4 !important; }
+        .wp-board tbody tr + tr td { border-top: 1px solid #eef0f4; }
+        .wp-board .wp-today-col { background: #f7f7ff; }
+        .wp-board thead th.wp-today-col { background: #eef0ff; box-shadow: inset 0 -2px 0 var(--wp-brand); }
+        .wp-today-pill {
+            display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 9999px;
+            background: var(--wp-brand); color: #fff; font-size: 10px; font-weight: 700; vertical-align: 1px;
+        }
+        .wp-period { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+        .wp-period .num { font-size: 22px; font-weight: 800; color: #334155; letter-spacing: -0.03em; }
+        .wp-period .lbl { margin-top: 4px; font-size: 11px; font-weight: 600; color: #94a3b8; }
+
+        /* 수업 카드 */
+        .wp-card {
+            --accent: #6366f1; --accent-soft: #eef2ff; --accent-ink: #4338ca;
+            position: relative; height: 100%;
+            display: flex; flex-direction: column; gap: 6px;
+            padding: 10px 11px 10px 14px;
+            background: #fff;
+            border: 1px solid var(--wp-line);
+            border-radius: 14px;
+            box-shadow: 0 1px 2px rgba(16,24,40,0.04);
+            transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+            overflow: hidden;
+        }
+        .wp-card::before {
+            content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent);
+        }
+        .group:hover .wp-card {
+            transform: translateY(-1px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 22px -14px rgba(16,24,40,0.35);
+        }
+        .wp-card-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .wp-class {
+            flex-shrink: 0; padding: 3px 7px; border-radius: 7px;
+            background: var(--accent-soft); color: var(--accent-ink);
+            font-size: 11px; font-weight: 800; line-height: 1;
+        }
+        .wp-subject {
+            flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; color: var(--wp-ink);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .wp-status {
+            flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 7px; border-radius: 9999px; font-size: 10.5px; font-weight: 700; line-height: 1.4;
+        }
+        .wp-status .dot { width: 6px; height: 6px; border-radius: 9999px; background: currentColor; }
+        .wp-status.planned { background: transparent; color: #94a3b8; }
+        .wp-status.completed { background: #dcfce7; color: #15803d; }
+        .wp-status.canceled { background: #fef3c7; color: #b45309; }
+        .wp-topic {
+            font-size: 12.5px; line-height: 1.5; color: #475569;
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .wp-topic.empty { color: #cbd5e1; }
+        .wp-absent {
+            margin-top: auto; display: flex; align-items: flex-start; gap: 5px;
+            padding: 5px 7px; border-radius: 8px; background: #fff1f2; color: #be123c;
+            font-size: 11px; font-weight: 600;
+        }
+        .wp-absent span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .wp-card.completed { background: linear-gradient(0deg, #fbfefc, #fbfefc); }
+        .wp-card.completed .wp-topic { color: #64748b; }
+        .wp-card.canceled {
+            background: repeating-linear-gradient(135deg, #fffdf6 0 8px, #fef9ec 8px 16px);
+            --accent: #f59e0b;
+        }
+        .wp-card.canceled .wp-topic { text-decoration: line-through; color: #a8a29e; }
+        .wp-empty {
+            height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+            border: 1.5px dashed transparent; border-radius: 14px; color: transparent;
+            font-size: 11px; font-weight: 600; transition: all .15s ease;
+        }
+        .group:hover .wp-empty { border-color: #c7d2fe; background: #f8f9ff; color: #818cf8; }
+
+        /* 첫 사용 안내 */
+        .wp-onboard {
+            background: #fff; border: 1px solid var(--wp-line); border-radius: 18px;
+            box-shadow: 0 1px 2px rgba(16,24,40,0.04);
+            background-image: radial-gradient(120% 140% at 0% 0%, #eef2ff 0%, rgba(238,242,255,0) 45%);
+        }
+        .wp-step { background: #f8fafc; border: 1px solid #eef0f4; border-radius: 12px; }
+        .wp-step-num {
+            width: 22px; height: 22px; border-radius: 9999px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: #fff; border: 1.5px solid #c7d2fe; color: var(--wp-brand); font-weight: 800; font-size: 11px;
+        }
+
+        /* 툴바 칩 */
+        .wp-chip {
+            background: #fff; border: 1px solid var(--wp-line); border-radius: 12px;
+            box-shadow: 0 1px 2px rgba(16,24,40,0.04);
+        }
+
+        @media print {
+            .wp-board { box-shadow: none !important; border-radius: 0 !important; }
+            .wp-card::before { display: none; }
+            .wp-board .wp-today-col { background: transparent !important; box-shadow: none !important; }
+            .wp-today-pill { display: none !important; }
+            .wp-status { padding: 0 !important; background: transparent !important; }
+        }
+
         /* 한글 단어 단위 줄바꿈 */
         body, body * { word-break: keep-all; overflow-wrap: break-word; }
 
@@ -125,23 +260,23 @@
 <body class="min-h-screen flex flex-col">
 
     <!-- 상단 네비게이션 바 -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print shadow-sm">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+    <header class="wp-header sticky top-0 z-30 no-print">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 min-h-[4rem] py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
             <!-- 로고 및 타이틀 -->
             <div class="flex items-center gap-2.5">
-                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
+                <div class="wp-logo text-white p-2 rounded-xl">
                     <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
                 </div>
                 <div>
                     <div class="flex items-center gap-1.5">
-                        <h1 class="font-bold text-lg text-slate-800 tracking-tight leading-tight">스마트 주간진도표</h1>
+                        <h1 class="font-extrabold text-lg text-slate-900 tracking-tight leading-tight whitespace-nowrap">스마트 주간진도표</h1>
                     </div>
                     <p class="text-[11px] text-slate-500 hidden sm:block">교사용 수업 진도 및 결과생 통합 관리</p>
                 </div>
             </div>
 
             <!-- 주차 이동 컨트롤러 -->
-            <div class="flex items-center gap-1 sm:gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <div class="order-3 w-full lg:order-none lg:w-auto flex items-center justify-between sm:justify-center gap-1 sm:gap-1.5 bg-slate-100/80 p-1 rounded-2xl">
                 <button id="btnPrevWeek" title="이전 주" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-white hover:shadow-sm text-slate-600 transition flex items-center gap-1 text-sm font-medium">
                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                     <span class="hidden md:inline">이전 주</span>
@@ -150,7 +285,7 @@
                 <div class="relative flex items-center">
                     <button id="btnDatePickerTrigger" class="px-2.5 sm:px-4 py-1.5 bg-white rounded-lg shadow-sm border border-slate-200/80 text-xs sm:text-sm font-bold text-slate-800 hover:bg-indigo-50/50 transition flex items-center gap-1.5">
                         <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-600"></i>
-                        <span id="weekDisplayLabel">로딩 중...</span>
+                        <span id="weekDisplayLabel" class="whitespace-nowrap">로딩 중...</span>
                     </button>
                     <input type="date" id="hiddenDatePicker" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" title="날짜 선택으로 주차 이동">
                 </div>
@@ -188,44 +323,44 @@
                 <!-- Google 로그인 / 계정 상태 버튼 -->
                 <button id="btnGoogleAuth" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 border border-indigo-600 text-white text-xs font-bold shadow-xs transition cursor-pointer" title="Google 계정으로 로그인하여 내 클라우드와 동기화">
                     <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
-                    <span id="authStatusText">Google 로그인</span>
+                    <span id="authStatusText" class="whitespace-nowrap">Google 로그인</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- 동료 교사를 위한 첫 사용 3단계 안내 배너 -->
-    <div id="onboardingBanner" class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-3 no-print">
-        <div class="bg-linear-to-r from-indigo-50 via-sky-50 to-emerald-50 border border-indigo-200/80 rounded-2xl p-4 shadow-2xs relative">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pr-7">
-                <div class="flex items-start sm:items-center gap-2.5">
-                    <div class="p-2 rounded-xl bg-indigo-600 text-white shrink-0">
+    <div id="onboardingBanner" class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-4 no-print">
+        <div class="wp-onboard p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="wp-logo p-2 rounded-xl text-white shrink-0">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h2 class="text-xs sm:text-sm font-bold text-slate-800">처음 오신 선생님, 3단계로 바로 시작하세요!</h2>
-                        <p class="text-[11px] text-slate-600 mt-0.5">각 선생님의 Google 계정별로 데이터가 독립 격리 저장되어 다른 선생님과 섞이지 않습니다.</p>
+                        <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">처음 오신 선생님, 3단계면 시작할 수 있어요</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">선생님마다 자기 Google 계정에 따로 저장되어 다른 선생님 기록과 섞이지 않습니다.</p>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] flex-1 max-w-4xl">
-                    <div class="bg-white/90 border border-indigo-100 rounded-xl px-3 py-2 flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">1</span>
-                        <span class="text-slate-700 leading-snug">우측 상단 <b>[Google 로그인]</b> 클릭 (개인 클라우드 연동)</span>
-                    </div>
-                    <div class="bg-white/90 border border-indigo-100 rounded-xl px-3 py-2 flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">2</span>
-                        <span class="text-slate-700 leading-snug"><b>[기초 시간표]</b>에서 매주 반복되는 내 시간표 등록</span>
-                    </div>
-                    <div class="bg-white/90 border border-indigo-100 rounded-xl px-3 py-2 flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">3</span>
-                        <span class="text-slate-700 leading-snug"><b>[이 주에 기초 시간표 불러오기]</b> 및 칸 클릭으로 진도·결과생 기록</span>
-                    </div>
+                <button id="btnDismissOnboarding" type="button" title="안내 닫기 (다시 보지 않기)" class="shrink-0 px-2 py-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition flex items-center gap-1 text-xs font-semibold">
+                    <span class="hidden sm:inline">다시 보지 않기</span>
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3.5 text-xs">
+                <div class="wp-step px-3 py-2.5 flex items-center gap-2.5">
+                    <span class="wp-step-num">1</span>
+                    <span class="text-slate-600 leading-snug">오른쪽 위 <b class="text-slate-900">Google 로그인</b>을 눌러 내 계정으로 연결</span>
+                </div>
+                <div class="wp-step px-3 py-2.5 flex items-center gap-2.5">
+                    <span class="wp-step-num">2</span>
+                    <span class="text-slate-600 leading-snug"><b class="text-slate-900">기초 시간표</b>에 매주 반복되는 내 시간표 등록</span>
+                </div>
+                <div class="wp-step px-3 py-2.5 flex items-center gap-2.5">
+                    <span class="wp-step-num">3</span>
+                    <span class="text-slate-600 leading-snug"><b class="text-slate-900">이 주에 기초 시간표 불러오기</b> 후 칸을 눌러 진도·결과생 기록</span>
                 </div>
             </div>
-            <button id="btnDismissOnboarding" type="button" title="안내 배너 닫기 (다시 보지 않기)" class="absolute top-3 right-3 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white/80 transition flex items-center gap-1 text-[11px]">
-                <span class="hidden sm:inline">닫기</span>
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
         </div>
     </div>
 
@@ -233,7 +368,7 @@
     <div class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-3 pb-2 flex flex-wrap items-center justify-between gap-3 no-print">
         <div class="flex flex-wrap items-center gap-2">
             <!-- 학반 필터 -->
-            <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="wp-chip flex items-center gap-1.5 px-3 py-2">
                 <i data-lucide="filter" class="w-3.5 h-3.5 text-slate-400"></i>
                 <span class="text-xs font-medium text-slate-500">학반 강조:</span>
                 <select id="filterClassSelect" class="text-xs font-semibold text-slate-700 bg-transparent focus:outline-none cursor-pointer">
@@ -242,19 +377,19 @@
             </div>
 
             <!-- 상태 범례 -->
-            <div class="hidden md:flex items-center gap-3 text-xs text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm">
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> 예정</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 수업완료</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 휴강·행사</span>
+            <div class="wp-chip hidden md:flex items-center gap-1.5 px-2 py-1.5">
+                <span class="wp-status planned"><span class="dot"></span>예정</span>
+                <span class="wp-status completed"><span class="dot"></span>완료</span>
+                <span class="wp-status canceled"><span class="dot"></span>휴강·행사</span>
             </div>
         </div>
 
         <div class="flex items-center gap-2">
-            <button id="btnClearCurrentWeek" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold flex items-center gap-1.5 transition">
+            <button id="btnClearCurrentWeek" class="wp-chip px-3 py-2 hover:bg-rose-50 text-rose-600 hover:border-rose-200 text-xs font-semibold flex items-center gap-1.5 transition">
                 <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
                 <span>이번 주 전체 비우기</span>
             </button>
-            <button id="btnApplyBaseToCurrentWeek" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold flex items-center gap-1.5 transition">
+            <button id="btnApplyBaseToCurrentWeek" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm text-xs font-bold flex items-center gap-1.5 transition">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                 <span>이 주에 기초 시간표 불러오기</span>
             </button>
@@ -276,11 +411,11 @@
 
     <!-- 메인 시간표 그리드 영역 -->
     <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-2 pb-10 print-container">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="wp-board overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[900px] border-collapse timetable-grid">
                     <thead>
-                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                        <tr class="border-b border-slate-200 text-slate-700">
                             <th class="w-16 sm:w-20 py-3 px-2 text-center text-xs font-bold text-slate-500 border-r border-slate-200">
                                 교시
                             </th>
@@ -306,7 +441,7 @@
                             </th>
                         </tr>
                     </thead>
-                    <tbody id="timetableBody" class="divide-y divide-slate-200">
+                    <tbody id="timetableBody">
                         <!-- JS로 1~6교시 행 렌더링 -->
                     </tbody>
                 </table>
@@ -713,31 +848,26 @@
             return CLASS_COLORS[Math.abs(hash) % CLASS_COLORS.length];
         }
 
-        // 과목명 해시 기반 파스텔 카드 테마 (모든 교사의 다양한 과목에 자동 색감 부여)
-        const SUBJECT_CARD_THEMES = [
-            'bg-indigo-50/55 border-indigo-200 hover:border-indigo-400',
-            'bg-teal-50/65 border-teal-200 hover:border-teal-400',
-            'bg-orange-50/65 border-orange-200 hover:border-orange-400',
-            'bg-sky-50/65 border-sky-200 hover:border-sky-400',
-            'bg-purple-50/55 border-purple-200 hover:border-purple-400',
-            'bg-rose-50/50 border-rose-200 hover:border-rose-400'
+        // 과목명에 따라 카드 왼쪽 색 띠·학반 배지 색을 자동으로 정함 (모든 교사의 다양한 과목에 대응)
+        const SUBJECT_ACCENTS = [
+            { accent: '#6366f1', soft: '#eef2ff', ink: '#4338ca' },
+            { accent: '#14b8a6', soft: '#e6fbf7', ink: '#0f766e' },
+            { accent: '#f97316', soft: '#fff3e8', ink: '#c2410c' },
+            { accent: '#0ea5e9', soft: '#e8f6fd', ink: '#0369a1' },
+            { accent: '#a855f7', soft: '#f6edfe', ink: '#7e22ce' },
+            { accent: '#f43f5e', soft: '#ffecef', ink: '#be123c' },
+            { accent: '#22c55e', soft: '#eafbf0', ink: '#15803d' },
+            { accent: '#06b6d4', soft: '#e6f9fc', ink: '#0e7490' }
         ];
 
-        function getSubjectCardTheme(subject, status) {
-            if (status === 'canceled') {
-                return 'bg-amber-50/80 border-amber-300 hover:border-amber-500';
-            }
-            if (status === 'completed') {
-                return 'bg-emerald-50/50 border-emerald-300 hover:border-emerald-500';
-            }
+        function getSubjectAccent(subject) {
             const subj = (subject || '').trim();
-            if (!subj) return 'bg-white border-slate-200 hover:border-indigo-400';
-
+            if (!subj) return { accent: '#94a3b8', soft: '#f1f5f9', ink: '#475569' };
             let hash = 0;
             for (let i = 0; i < subj.length; i++) {
                 hash = subj.charCodeAt(i) + ((hash << 5) - hash);
             }
-            return SUBJECT_CARD_THEMES[Math.abs(hash) % SUBJECT_CARD_THEMES.length];
+            return SUBJECT_ACCENTS[Math.abs(hash) % SUBJECT_ACCENTS.length];
         }
 
         // ---------------------------------------------------------------------
@@ -1182,6 +1312,7 @@
             document.getElementById('hiddenDatePicker').value = weekKey;
 
             const todayStr = formatDateISO(new Date());
+            let todayIndex = -1;
             for (let d = 0; d < 5; d++) {
                 const dayDate = addDays(currentMonday, d);
                 const dayDateStr = formatDateISO(dayDate);
@@ -1190,11 +1321,13 @@
                 
                 dateEl.textContent = formatMonthDay(dayDate);
                 if (dayDateStr === todayStr) {
-                    thEl.classList.add('bg-indigo-50/70');
+                    todayIndex = d;
+                    thEl.classList.add('wp-today-col');
                     dateEl.classList.remove('text-slate-400');
                     dateEl.classList.add('text-indigo-600', 'font-bold');
+                    dateEl.innerHTML = `${formatMonthDay(dayDate)}<span class="wp-today-pill">오늘</span>`;
                 } else {
-                    thEl.classList.remove('bg-indigo-50/70');
+                    thEl.classList.remove('wp-today-col');
                     dateEl.classList.add('text-slate-400');
                     dateEl.classList.remove('text-indigo-600', 'font-bold');
                 }
@@ -1208,12 +1341,12 @@
             // 1~6교시 생성
             for (let p = 0; p < 6; p++) {
                 const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50/40 transition';
+                tr.className = 'transition';
 
                 const tdPeriod = document.createElement('td');
-                tdPeriod.className = 'py-3 px-2 text-center bg-slate-50/80 border-r border-slate-200 align-middle';
+                tdPeriod.className = 'py-3 px-2 text-center bg-[#fafbfd] border-r border-slate-200 align-middle';
                 tdPeriod.innerHTML = `
-                    <div class="font-bold text-sm text-slate-700">${p + 1}교시</div>
+                    <div class="wp-period"><span class="num">${p + 1}</span><span class="lbl">교시</span></div>
                 `;
                 tr.appendChild(tdPeriod);
 
@@ -1224,6 +1357,7 @@
                     td.className = `p-1.5 sm:p-2 border-r last:border-r-0 border-slate-200 align-top h-32 sm:h-36 transition cursor-pointer group relative`;
                     td.dataset.day = d;
                     td.dataset.period = p;
+                    if (d === todayIndex) td.classList.add('wp-today-col');
 
                     const isDimmed = selectedClassFilter !== 'ALL' && (!cellData || cellData.className !== selectedClassFilter);
                     if (isDimmed) {
@@ -1231,49 +1365,31 @@
                     }
 
                     if (cellData && (cellData.className || cellData.subject || cellData.topic || cellData.absentees)) {
-                        const statusBadge = {
-                            planned: '<span class="w-2 h-2 rounded-full bg-indigo-500" title="수업 예정"></span>',
-                            completed: '<span class="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">완료</span>',
-                            canceled: '<span class="px-1.5 py-0.2 rounded bg-amber-200 text-amber-800 text-[10px] font-bold">휴강·행사</span>'
-                        };
-
-                        const cardStyle = getSubjectCardTheme(cellData.subject, cellData.status);
-                        const classBadgeColor = getClassColor(cellData.className);
+                        const statusLabel = { planned: '예정', completed: '완료', canceled: '휴강·행사' };
+                        const status = statusLabel[cellData.status] ? cellData.status : 'planned';
+                        const acc = getSubjectAccent(cellData.subject);
 
                         td.innerHTML = `
-                            <div class="cell-card h-full rounded-xl border p-2.5 flex flex-col justify-between shadow-2xs transition-all group-hover:shadow-md ${cardStyle}">
-                                <div>
-                                    <!-- 상단: 학반 + 과목 + 상태 -->
-                                    <div class="flex items-center justify-between gap-1 mb-1.5">
-                                        <div class="flex items-center gap-1.5 flex-wrap">
-                                            ${cellData.className ? `<span class="px-1.5 py-0.5 rounded-md border text-[11px] font-bold leading-none ${classBadgeColor}">${escapeHtml(cellData.className)}</span>` : ''}
-                                            <span class="font-bold text-xs sm:text-sm text-slate-800 truncate">${escapeHtml(cellData.subject || '')}</span>
-                                        </div>
-                                        <div class="shrink-0">
-                                            ${statusBadge[cellData.status] || ''}
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- 중단: 학습 주제 -->
-                                    <p class="text-xs text-slate-600 line-clamp-3 leading-snug break-keep ${cellData.status === 'canceled' ? 'line-through text-slate-400' : ''}">
-                                        ${escapeHtml(cellData.topic || '') || '<span class="text-slate-300 italic">학습 주제 미입력</span>'}
-                                    </p>
+                            <div class="cell-card wp-card ${status}" style="--accent:${acc.accent};--accent-soft:${acc.soft};--accent-ink:${acc.ink}">
+                                <div class="wp-card-top">
+                                    ${cellData.className ? `<span class="wp-class">${escapeHtml(cellData.className)}</span>` : ''}
+                                    <span class="wp-subject">${escapeHtml(cellData.subject || '')}</span>
+                                    <span class="wp-status ${status}"><span class="dot"></span>${statusLabel[status]}</span>
                                 </div>
-
-                                <!-- 하단: 결과생 표시 -->
+                                <p class="wp-topic ${cellData.topic ? '' : 'empty'}">${escapeHtml(cellData.topic || '') || '학습 주제 미입력'}</p>
                                 ${cellData.absentees ? `
-                                    <div class="mt-2 pt-1.5 border-t border-rose-100 flex items-start gap-1 text-[11px] text-rose-700 font-medium">
-                                        <span class="shrink-0 font-bold">[결과]</span>
-                                        <span class="truncate" title="${escapeHtml(cellData.absentees)}">${escapeHtml(cellData.absentees)}</span>
+                                    <div class="wp-absent" title="${escapeHtml(cellData.absentees)}">
+                                        <b class="shrink-0">결과</b>
+                                        <span>${escapeHtml(cellData.absentees)}</span>
                                     </div>
                                 ` : ''}
                             </div>
                         `;
                     } else {
                         td.innerHTML = `
-                            <div class="h-full rounded-xl border border-dashed border-transparent group-hover:border-slate-300 group-hover:bg-slate-50/80 flex flex-col items-center justify-center text-slate-300 group-hover:text-slate-400 transition no-print">
-                                <i data-lucide="plus" class="w-4 h-4 mb-0.5"></i>
-                                <span class="text-[11px] font-medium">수업 입력</span>
+                            <div class="wp-empty no-print">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>수업 입력</span>
                             </div>
                         `;
                     }

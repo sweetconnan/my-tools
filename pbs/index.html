@@ -962,7 +962,8 @@
       collection,
       getDocs,
       deleteDoc,
-      onSnapshot
+      onSnapshot,
+      runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1166,6 +1167,55 @@
       const { id, ...payload } = target;
       await setDoc(doc(db, "pbs_classes", classId), payload);
     }
+
+    // ================= 칭찬게시판 새 창 ↔ 사이드바 연결 =================
+    // 새 창은 로그인 정보가 없어 직접 저장하면 권한 오류가 날 수 있으므로,
+    // 로그인된 이 사이드바 창이 대신 읽고 저장해 준다.
+    const PRAISE_DOC_LIMIT = 950000; // Firestore 문서 1개 최대 약 1MB
+    const sameNote = (a, b) =>
+      ["id", "shapeKey", "text", "drawingUrl", "imageUrl", "date"].every((k) => (a?.[k] || "") === (b?.[k] || ""));
+
+    window.praiseBridge = {
+      subscribe(classId, cb) {
+        return onSnapshot(
+          doc(db, "pbs_classes", classId),
+          (snap) => {
+            const notes = snap.exists() ? snap.data().praiseNotes || [] : [];
+            try { cb(JSON.parse(JSON.stringify(notes)), null); } catch (e) { /* 새 창이 닫힘 */ }
+          },
+          (err) => {
+            try { cb(null, err.code || err.message); } catch (e) { /* 새 창이 닫힘 */ }
+          }
+        );
+      },
+      async addNote(classId, rawNote) {
+        // 다른 창에서 만든 객체는 Firestore가 거부하므로 이 창의 일반 객체로 복사
+        const note = JSON.parse(JSON.stringify(rawNote));
+        const ref = doc(db, "pbs_classes", classId);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) throw new Error("NO_CLASS");
+          const data = snap.data();
+          const notes = [note, ...(data.praiseNotes || [])];
+          const size = JSON.stringify({ ...data, praiseNotes: notes }).length;
+          if (size > PRAISE_DOC_LIMIT) throw new Error("TOO_BIG");
+          tx.update(ref, { praiseNotes: notes });
+        });
+      },
+      async removeNote(classId, rawNote) {
+        const target = JSON.parse(JSON.stringify(rawNote));
+        const ref = doc(db, "pbs_classes", classId);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return;
+          const notes = [...(snap.data().praiseNotes || [])];
+          const idx = notes.findIndex((n) => sameNote(n, target));
+          if (idx < 0) return;
+          notes.splice(idx, 1);
+          tx.update(ref, { praiseNotes: notes });
+        });
+      }
+    };
 
     // ================= 교실 사이드바 렌더링 =================
     function renderClassroom() {
@@ -1798,6 +1848,48 @@
       overflow-y: auto;
       max-height: 100%;
     }
+    .photo-box {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .photo-box.active {
+      display: flex;
+    }
+    .photo-pick {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px dashed #94A3B8;
+      background: #F8FAFC;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+    }
+    #photoPreview {
+      display: none;
+      width: 140px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1.5px solid #E5E8EB;
+    }
+    .status-msg {
+      min-height: 20px;
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #EF4444;
+      word-break: keep-all;
+    }
+    .submit-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
     .sticky-drawing {
       width: 100%;
       height: 100%;
@@ -1847,6 +1939,7 @@
         <div class="mode-group">
           <button type="button" id="modeTextBtn" class="mode-btn active">✏️ 글로 쓰기</button>
           <button type="button" id="modeDrawBtn" class="mode-btn">🎨 그림 그리기</button>
+          <button type="button" id="modePhotoBtn" class="mode-btn">📷 사진 올리기</button>
         </div>
       </div>
 
@@ -1884,22 +1977,36 @@
           </div>
         </div>
       </div>
+
+      <!-- 사진 올리기 모드 -->
+      <div id="photoBox" class="photo-box">
+        <label class="photo-pick">
+          🖼️ 사진 고르기
+          <input id="photoInput" type="file" accept="image/*" style="display:none;" />
+        </label>
+        <img id="photoPreview" alt="선택한 사진 미리보기" />
+        <button id="postPhotoBtn" class="submit-btn">사진 포스트잇 붙이기</button>
+      </div>
+
+      <div id="statusMsg" class="status-msg"></div>
     </div>
 
     <div id="boardGrid" class="board-grid"></div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-
-    const firebaseConfig = ${JSON.stringify(firebaseConfig)};
+  <script>
     const classId = ${JSON.stringify(cls.id)};
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const classRef = doc(db, "pbs_classes", classId);
+    // 저장/불러오기는 로그인된 사이드바 창(opener)이 대신 처리
+    function getBridge() {
+      try {
+        return window.opener && !window.opener.closed ? window.opener.praiseBridge : null;
+      } catch (e) {
+        return null;
+      }
+    }
 
-    let classData = null;
+    let praiseNotes = [];
+    let loaded = false;
     let currentShape = "star";
     let currentMode = "text";
 
@@ -1924,22 +2031,54 @@
       btn.classList.add("active");
     });
 
-    // 글쓰기 / 그림 그리기 모드 전환
-    document.getElementById("modeTextBtn").addEventListener("click", () => {
-      currentMode = "text";
-      document.getElementById("modeTextBtn").classList.add("active");
-      document.getElementById("modeDrawBtn").classList.remove("active");
-      document.getElementById("textBox").style.display = "flex";
-      document.getElementById("drawBox").classList.remove("active");
-    });
+    // 글쓰기 / 그림 그리기 / 사진 올리기 모드 전환
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("modeTextBtn").classList.toggle("active", mode === "text");
+      document.getElementById("modeDrawBtn").classList.toggle("active", mode === "draw");
+      document.getElementById("modePhotoBtn").classList.toggle("active", mode === "photo");
+      document.getElementById("textBox").style.display = mode === "text" ? "flex" : "none";
+      document.getElementById("drawBox").classList.toggle("active", mode === "draw");
+      document.getElementById("photoBox").classList.toggle("active", mode === "photo");
+      showStatus("");
+    }
+    document.getElementById("modeTextBtn").addEventListener("click", () => setMode("text"));
+    document.getElementById("modeDrawBtn").addEventListener("click", () => setMode("draw"));
+    document.getElementById("modePhotoBtn").addEventListener("click", () => setMode("photo"));
 
-    document.getElementById("modeDrawBtn").addEventListener("click", () => {
-      currentMode = "draw";
-      document.getElementById("modeDrawBtn").classList.add("active");
-      document.getElementById("modeTextBtn").classList.remove("active");
-      document.getElementById("textBox").style.display = "none";
-      document.getElementById("drawBox").classList.add("active");
-    });
+    function showStatus(msg, ok) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg || "";
+      el.style.color = ok ? "#059669" : "#EF4444";
+    }
+
+    function errorText(err) {
+      const code = String((err && (err.code || err.message)) || err || "");
+      if (code.includes("TOO_BIG")) return "게시판 저장 공간이 가득 찼어요. 오래된 포스트잇을 몇 개 떼어낸 뒤 다시 붙여 주세요.";
+      if (code.includes("permission")) return "저장 권한이 없어요. 사이드바에서 Google 로그인이 되어 있는지 확인해 주세요.";
+      if (code.includes("NO_BRIDGE")) return "사이드바 창이 닫혀 있어요. 사이드바를 다시 열고 칭찬게시판 버튼을 눌러 주세요.";
+      return "저장하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요. (" + code + ")";
+    }
+
+    async function postNote(note, btn) {
+      const bridge = getBridge();
+      if (!bridge) { showStatus(errorText("NO_BRIDGE")); return false; }
+      note.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      note.date = getToday();
+      btn.disabled = true;
+      showStatus("붙이는 중…", true);
+      try {
+        await bridge.addNote(classId, note);
+        showStatus("포스트잇을 붙였어요!", true);
+        return true;
+      } catch (err) {
+        console.error(err);
+        showStatus(errorText(err));
+        return false;
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
     // 캔버스 드로잉 설정
     const canvas = document.getElementById("drawCanvas");
@@ -2023,7 +2162,7 @@
     function renderBoard() {
       const grid = document.getElementById("boardGrid");
       grid.innerHTML = "";
-      const notes = classData?.praiseNotes || [];
+      const notes = praiseNotes;
 
       if (notes.length === 0) {
         const empty = document.createElement("div");
@@ -2044,17 +2183,24 @@
         delBtn.textContent = "✕ 삭제";
         delBtn.onclick = async () => {
           if (!confirm("이 칭찬 포스트잇을 뗄까요?")) return;
-          classData.praiseNotes.splice(idx, 1);
-          await setDoc(classRef, classData);
+          const bridge = getBridge();
+          if (!bridge) { showStatus(errorText("NO_BRIDGE")); return; }
+          try {
+            await bridge.removeNote(classId, note);
+          } catch (err) {
+            console.error(err);
+            showStatus(errorText(err));
+          }
         };
 
         const inner = document.createElement("div");
         inner.className = "sticky-inner";
 
-        if (note.drawingUrl) {
+        if (note.drawingUrl || note.imageUrl) {
           const img = document.createElement("img");
           img.className = "sticky-drawing";
-          img.src = note.drawingUrl;
+          img.src = note.drawingUrl || note.imageUrl;
+          img.alt = "칭찬 그림";
           inner.appendChild(img);
         } else {
           const txt = document.createElement("div");
@@ -2075,39 +2221,97 @@
     }
 
     // 글 등록
-    document.getElementById("postTextBtn").addEventListener("click", async () => {
+    const postTextBtn = document.getElementById("postTextBtn");
+    async function submitText() {
       const input = document.getElementById("noteText");
       const text = input.value.trim();
-      if (!text || !classData) return;
-      classData.praiseNotes = classData.praiseNotes || [];
-      classData.praiseNotes.unshift({
-        shapeKey: currentShape,
-        text,
-        date: getToday()
-      });
-      input.value = "";
-      await setDoc(classRef, classData);
+      if (!text) { showStatus("칭찬 글을 먼저 적어 주세요."); return; }
+      if (await postNote({ shapeKey: currentShape, text }, postTextBtn)) input.value = "";
+    }
+    postTextBtn.addEventListener("click", submitText);
+    document.getElementById("noteText").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) submitText();
     });
 
     // 그림 등록
-    document.getElementById("postDrawBtn").addEventListener("click", async () => {
-      if (!classData) return;
+    const postDrawBtn = document.getElementById("postDrawBtn");
+    postDrawBtn.addEventListener("click", async () => {
+      const blank = document.createElement("canvas");
+      blank.width = canvas.width;
+      blank.height = canvas.height;
+      if (canvas.toDataURL() === blank.toDataURL()) { showStatus("그림을 먼저 그려 주세요."); return; }
       const drawingUrl = canvas.toDataURL("image/png");
-      classData.praiseNotes = classData.praiseNotes || [];
-      classData.praiseNotes.unshift({
-        shapeKey: currentShape,
-        drawingUrl,
-        date: getToday()
-      });
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      await setDoc(classRef, classData);
+      if (await postNote({ shapeKey: currentShape, drawingUrl }, postDrawBtn)) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
     });
 
-    onSnapshot(classRef, (snap) => {
-      if (snap.exists()) {
-        classData = snap.data();
-        renderBoard();
+    // 사진 등록 (저장 용량을 아끼려고 작게 줄여서 저장)
+    let photoDataUrl = "";
+    function compressPhoto(file, maxSize) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("사진 파일을 읽지 못했어요."));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("이 사진 형식은 열 수 없어요. JPG나 PNG 사진으로 다시 골라 주세요."));
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            const cx = c.getContext("2d");
+            cx.fillStyle = "#FFFFFF";
+            cx.fillRect(0, 0, c.width, c.height);
+            cx.drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL("image/jpeg", 0.75));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    const photoInput = document.getElementById("photoInput");
+    const photoPreview = document.getElementById("photoPreview");
+    photoInput.addEventListener("change", async () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      try {
+        photoDataUrl = await compressPhoto(file, 480);
+        photoPreview.src = photoDataUrl;
+        photoPreview.style.display = "block";
+        showStatus("");
+      } catch (err) {
+        photoDataUrl = "";
+        photoPreview.style.display = "none";
+        showStatus(err.message);
       }
+    });
+    const postPhotoBtn = document.getElementById("postPhotoBtn");
+    postPhotoBtn.addEventListener("click", async () => {
+      if (!photoDataUrl) { showStatus("사진을 먼저 골라 주세요."); return; }
+      if (await postNote({ shapeKey: currentShape, imageUrl: photoDataUrl }, postPhotoBtn)) {
+        photoDataUrl = "";
+        photoInput.value = "";
+        photoPreview.style.display = "none";
+      }
+    });
+
+    // 게시판 불러오기 (사이드바 창을 통해 실시간 구독)
+    let unsubscribe = null;
+    const bridge = getBridge();
+    if (!bridge) {
+      showStatus(errorText("NO_BRIDGE"));
+    } else {
+      unsubscribe = bridge.subscribe(classId, (notes, err) => {
+        if (err) { showStatus(errorText(err)); return; }
+        praiseNotes = notes;
+        loaded = true;
+        renderBoard();
+      });
+    }
+    window.addEventListener("pagehide", () => {
+      try { if (unsubscribe) unsubscribe(); } catch (e) { /* 무시 */ }
     });
   <\/script>
 </body>

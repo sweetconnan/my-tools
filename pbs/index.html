@@ -966,11 +966,13 @@
       </div>
       <div id="classRulesEditor" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;"></div>
 
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-        <strong style="font-size: 13.5px; color: var(--text-sub);">학교 공통 규칙 목록</strong>
-        <button id="addSchoolRuleInModalBtn" class="ghost-btn">+ 규칙 추가</button>
+      <div id="schoolRulesSectionInModal">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <strong style="font-size: 13.5px; color: var(--text-sub);">학교 공통 규칙 목록</strong>
+          <button id="addSchoolRuleInModalBtn" class="ghost-btn">+ 규칙 추가</button>
+        </div>
+        <div id="schoolRulesEditorInModal" style="display: flex; flex-direction: column; gap: 10px;"></div>
       </div>
-      <div id="schoolRulesEditorInModal" style="display: flex; flex-direction: column; gap: 10px;"></div>
 
       <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
         <button class="ghost-btn" onclick="closeModal('rulesModal')">취소</button>
@@ -1598,6 +1600,8 @@
         draftClassRules = JSON.parse(JSON.stringify(cls?.classRules || []));
         draftSchoolRules = JSON.parse(JSON.stringify(schoolConfig.schoolRules || []));
         renderRulesEditors();
+        // 학교 공통 규칙은 관리자만 수정 (담임교사에게는 숨김)
+        document.getElementById("schoolRulesSectionInModal").style.display = isAdminUser ? "" : "none";
         document.getElementById("rulesModal").classList.add("open");
       });
     });
@@ -1655,13 +1659,9 @@
       }
       const nextSchoolRules = draftSchoolRules.filter((r) => r.text.trim());
       const schoolChanged = JSON.stringify(nextSchoolRules) !== JSON.stringify(schoolConfig.schoolRules || []);
-      if (schoolChanged) {
-        if (isAdminUser) {
-          schoolConfig.schoolRules = nextSchoolRules;
-          await setDoc(doc(db, "pbs_meta", "school_config"), schoolConfig);
-        } else {
-          alert("학급 규칙은 저장했어요. 학교 공통 규칙은 관리자만 바꿀 수 있어서 저장하지 않았어요.");
-        }
+      if (schoolChanged && isAdminUser) {
+        schoolConfig.schoolRules = nextSchoolRules;
+        await setDoc(doc(db, "pbs_meta", "school_config"), schoolConfig);
       }
       closeModal("rulesModal");
     });

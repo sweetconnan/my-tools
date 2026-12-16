@@ -298,6 +298,33 @@
         #screenScaleCtrl .scale-label { min-width: 46px; text-align: center; font-weight: 600; }
         #screenScaleCtrl.collapsed .scale-extra { display: none; }
         @media print { #screenScaleCtrl { display: none !important; } }
+
+        /* ===== 인쇄: A4 가로 한 장에 맞춤 =====
+           높이 계산: 인쇄 머리글 ~45px + 요일 줄 ~50px + 근무상황 줄 ~34px + 6교시 × 86px ≈ 645px
+           (A4 가로, 여백 8mm → 쓸 수 있는 높이 약 734px) */
+        @media print {
+            @page { size: A4 landscape; margin: 8mm; }
+            html, body { zoom: 1 !important; width: auto !important; min-height: 0 !important; height: auto !important; }
+            body { display: block !important; }
+            main.print-container { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+            .wp-board { border: 1px solid #64748b !important; overflow: visible !important; }
+            .wp-board .overflow-x-auto { overflow: visible !important; }
+            table.timetable-grid { min-width: 0 !important; page-break-inside: avoid; break-inside: avoid; }
+            table.timetable-grid thead th { padding: 4px !important; }
+            table.timetable-grid thead th .text-sm { font-size: 12px !important; }
+            table.timetable-grid tbody td {
+                height: 86px !important; max-height: 86px !important; padding: 3px 4px !important; overflow: hidden;
+            }
+            table.timetable-grid tbody tr { page-break-inside: avoid; break-inside: avoid; }
+            .wp-duty-row td { height: 30px !important; padding: 2px 4px !important; }
+            .cell-card, .wp-card { min-height: 0 !important; height: 78px !important; max-height: 78px !important; gap: 2px !important; overflow: hidden !important; }
+            .wp-subject { font-size: 11.5px !important; }
+            .wp-topic { font-size: 11px !important; line-height: 1.35 !important; -webkit-line-clamp: 3; }
+            .wp-absent { padding: 1px 0 !important; font-size: 10px !important; background: transparent !important; }
+            .wp-period .num { font-size: 16px !important; }
+            .print-only { margin-bottom: 6px !important; padding-bottom: 4px !important; }
+            .print-only h1 { font-size: 16px !important; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
